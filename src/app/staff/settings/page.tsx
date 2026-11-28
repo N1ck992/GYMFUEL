@@ -3,6 +3,9 @@ import { logoutAction } from "@/app/actions/auth";
 import { selectVenueAction } from "@/app/actions/staff";
 import { Avatar } from "@/components/brand";
 import { ScannerPrefs, VenueInfoForm } from "@/components/staff/settings-forms";
+import { VenueItemsEditor } from "@/components/staff/venue-items-editor";
+import { TrainersManager } from "@/components/trainers-manager";
+import type { Trainer, VenueItem } from "@/lib/types";
 import { Badge, Button, Card, PageTitle, SectionTitle, Select } from "@/components/ui";
 import { requireStaff } from "@/lib/staff";
 import { getI18n } from "@/i18n/server";
@@ -12,9 +15,14 @@ export async function generateMetadata() {
 }
 
 export default async function StaffSettings() {
-  const { profile, current, assignments } = await requireStaff("/staff/settings");
+  const { supabase, profile, current, assignments } = await requireStaff("/staff/settings");
   const { t, category } = await getI18n();
   const v = current!.venue;
+  const isManager = current!.staff_role === "manager";
+  const [{ data: items }, { data: trainers }] = await Promise.all([
+    supabase.from("venue_items").select("*").eq("venue_id", v.id).order("sort_order").order("name"),
+    supabase.from("trainers").select("*").eq("venue_id", v.id).order("sort_order").order("name"),
+  ]);
   return (
     <div className="space-y-6">
       <PageTitle title={t("staffNav.settings")} />
@@ -45,6 +53,20 @@ export default async function StaffSettings() {
           )}
         </Card>
       </section>
+
+      {isManager && (
+        <section>
+          <SectionTitle>{t("staff.creditMenu")}</SectionTitle>
+          <VenueItemsEditor venueId={v.id} items={(items ?? []) as VenueItem[]} />
+        </section>
+      )}
+
+      {isManager && (
+        <section>
+          <SectionTitle>{t("trainers.title")}</SectionTitle>
+          <TrainersManager venueId={v.id} trainers={(trainers ?? []) as Trainer[]} />
+        </section>
+      )}
 
       <section>
         <SectionTitle>{t("staff.employee")}</SectionTitle>

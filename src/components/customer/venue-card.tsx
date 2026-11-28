@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Gift, MapPin, Megaphone } from "lucide-react";
 import { VenueCover, VenueLogo } from "@/components/brand";
+import { RatingPill } from "@/components/reviews/stars";
 import { useI18n } from "@/i18n/client";
 import type { VenueWithPromos } from "@/lib/data";
 
@@ -21,7 +22,10 @@ export function VenueCard({ venue, distance, compact }: { venue: VenueWithPromos
         <VenueLogo url={venue.logo_url} category={venue.category} className="-mt-9 size-12 ring-4 ring-card" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-lg font-black uppercase leading-tight">{venue.name}</p>
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent">{category(venue.category)}</p>
+          <div className="flex items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">{category(venue.category)}</p>
+            <RatingPill avg={venue.rating_avg} count={venue.rating_count} label={t("reviews.ratingLabel", { avg: Number(venue.rating_avg).toFixed(1), n: venue.rating_count })} />
+          </div>
           <p className="mt-1.5 flex items-center gap-1 truncate text-sm text-muted">
             <MapPin className="size-3.5 shrink-0" />
             <span className="truncate">{venue.address}{venue.city ? `, ${venue.city}` : ""}</span>

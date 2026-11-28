@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { userAdminAction } from "@/app/actions/admin";
+import { grantAction } from "@/app/actions/admin-commerce";
 import { Avatar } from "@/components/brand";
 import { AdminHeader, Table, Td } from "@/components/admin/ui";
 import { Badge, Button, Card, Input, SectionTitle, Select, Stat } from "@/components/ui";
@@ -26,6 +27,10 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
     supabase.from("user_rewards").select("id, status, unlocked_at, expires_at, reward:rewards(title)").eq("user_id", id).order("unlocked_at", { ascending: false }).limit(20),
     supabase.from("points_transactions").select("id, amount, tx_type, description, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(20),
     supabase.from("security_events").select("id, event_type, severity, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(10),
+  ]);
+  const [{ data: balances }, { data: products }] = await Promise.all([
+    supabase.from("product_balances").select("portions, product:products(id, name)").eq("user_id", id),
+    supabase.from("products").select("id, name").order("sort_order"),
   ]);
   if (!user) notFound();
   const u = user as Profile;
@@ -93,6 +98,33 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
               </Card>
             </>
           )}
+          <Card className="p-5">
+            <SectionTitle>{t("wallet.myWallet")}</SectionTitle>
+            <ul className="space-y-1 text-sm">
+              {(balances ?? []).filter((b) => b.portions > 0).map((b) => {
+                const pr = b.product as unknown as { id: string; name: string };
+                return <li key={pr.id} className="flex justify-between"><span>{pr.name}</span><span className="font-bold text-accent">{b.portions}</span></li>;
+              })}
+              <li className="flex justify-between border-t border-line pt-1"><span>{t("wallet.credits")}</span><span className="font-bold">{u.credits_balance}</span></li>
+            </ul>
+            <form action={grantAction} className="mt-4 space-y-2">
+              <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="kind" value="portions" />
+              <Select name="product_id" aria-label={t("adminShop.product")}>{(products ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
+              <div className="flex gap-2">
+                <Input name="amount" type="number" placeholder={t("admin.amountPlaceholder")} required aria-label={t("adminShop.portions")} />
+                <Button variant="secondary" className="shrink-0">{t("adminShop.grantPortions")}</Button>
+              </div>
+              <Input name="note" placeholder={t("admin.reason")} maxLength={200} aria-label={t("admin.reason")} />
+            </form>
+            <form action={grantAction} className="mt-4 space-y-2">
+              <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="kind" value="credits" />
+              <div className="flex gap-2">
+                <Input name="amount" type="number" placeholder={t("admin.amountPlaceholder")} required aria-label={t("adminShop.credits")} />
+                <Button variant="secondary" className="shrink-0">{t("adminShop.grantCredits")}</Button>
+              </div>
+              <Input name="note" placeholder={t("admin.reason")} maxLength={200} aria-label={t("admin.reason")} />
+            </form>
+          </Card>
           <Card className="p-5">
             <SectionTitle>{t("admin.securityEvents")}</SectionTitle>
             {flags?.length ? <ul className="space-y-2 text-sm">{flags.map((f) => <li key={f.id} className="flex justify-between"><span>{t(`event.${f.event_type}` as MessageKey)}</span><Badge tone={f.severity === "high" ? "error" : f.severity === "medium" ? "warning" : "muted"}>{sevText(f.severity)}</Badge></li>)}</ul>

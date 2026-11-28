@@ -9,7 +9,9 @@ import { QrImage } from "@/components/qr-image";
 import { Badge, Button, ButtonLink, Card, SectionTitle } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { env } from "@/lib/env";
-import type { Venue } from "@/lib/types";
+import type { Trainer, Venue, VenueItem } from "@/lib/types";
+import { TrainersManager } from "@/components/trainers-manager";
+import { VenueItemsEditor } from "@/components/staff/venue-items-editor";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -27,6 +29,10 @@ export default async function AdminVenuePage({ params }: { params: Promise<{ id:
     supabase.from("venue_staff").select("id, staff_role, can_edit_promotions, profile:profiles(first_name, last_name, email)").eq("venue_id", id),
   ]);
   if (!venue) notFound();
+  const [{ data: trainers }, { data: items }] = await Promise.all([
+    supabase.from("trainers").select("*").eq("venue_id", id).order("sort_order").order("name"),
+    supabase.from("venue_items").select("*").eq("venue_id", id).order("sort_order").order("name"),
+  ]);
   const v = venue as Venue;
   const qrUrl = qr ? `${env.appUrl}/v/${qr.token}` : null;
 
@@ -34,7 +40,17 @@ export default async function AdminVenuePage({ params }: { params: Promise<{ id:
     <>
       <AdminHeader title={v.name} subtitle={t("admin.venueDetailSubtitle")} action={<Badge tone={v.status === "active" ? "success" : "error"}>{v.status === "active" ? t("common.active") : t("common.disabled")}</Badge>} />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <Card className="p-6"><VenueForm venue={v} /></Card>
+        <div className="space-y-6">
+          <Card className="p-6"><VenueForm venue={v} /></Card>
+          <section>
+            <SectionTitle>{t("trainers.title")}</SectionTitle>
+            <TrainersManager venueId={v.id} trainers={(trainers ?? []) as Trainer[]} />
+          </section>
+          <section>
+            <SectionTitle>{t("staff.creditMenu")}</SectionTitle>
+            <VenueItemsEditor venueId={v.id} items={(items ?? []) as VenueItem[]} />
+          </section>
+        </div>
         <div className="space-y-6">
           <Card className="p-5">
             <SectionTitle>{t("admin.checkinQr")}</SectionTitle>

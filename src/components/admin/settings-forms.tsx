@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { saveLevelAction, saveSettingsAction } from "@/app/actions/admin";
+import { saveCommerceSettingsAction } from "@/app/actions/admin-commerce";
 import type { FormState } from "@/lib/forms";
 import { Alert, Button, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
 import type { MembershipLevel, PlatformSettings } from "@/lib/types";
@@ -43,6 +44,28 @@ export function SettingsForm({ settings: s }: { settings: PlatformSettings }) {
       {num("referral_inviter_points", t("set.refInviter"))}
       {num("referral_invitee_points", t("set.refInvitee"))}
       <div className="md:col-span-3"><Button type="submit" size="lg" disabled={pending}>{pending ? <Spinner /> : t("set.save")}</Button></div>
+    </form>
+  );
+}
+
+export function CommerceSettingsForm({ settings: s }: { settings: PlatformSettings }) {
+  const { t } = useI18n();
+  const [state, action, pending] = useActionState<FormState, FormData>(saveCommerceSettingsAction, undefined);
+  return (
+    <form action={action} className="grid gap-4 md:grid-cols-3">
+      <div className="md:col-span-3">
+        <p className="font-display text-lg font-black uppercase">{t("adminShop.paymentsTitle")}</p>
+        {state?.error && <Alert>{state.error}</Alert>}
+        {state?.message && <Alert tone="success">{state.message}</Alert>}
+      </div>
+      <label className="flex items-start gap-3 text-sm font-semibold md:col-span-2">
+        <input type="checkbox" name="test_payments_enabled" defaultChecked={s.test_payments_enabled} className="mt-0.5 size-5 accent-[#C6FF45]" />
+        <span>{t("adminShop.testPayments")}<span className="mt-1 block text-xs font-normal text-muted">{t("adminShop.testPaymentsHint")}</span></span>
+      </label>
+      <Field label={t("adminShop.walletTtl")} htmlFor="wallet_qr_ttl_minutes" hint={t("adminShop.walletTtlHint")}>
+        <Input id="wallet_qr_ttl_minutes" name="wallet_qr_ttl_minutes" type="number" min={1} max={120} defaultValue={s.wallet_qr_ttl_minutes} />
+      </Field>
+      <div className="md:col-span-3"><Button type="submit" disabled={pending}>{pending ? <Spinner /> : t("set.save")}</Button></div>
     </form>
   );
 }

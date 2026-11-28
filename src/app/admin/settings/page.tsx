@@ -1,4 +1,4 @@
-import { LevelForm, SettingsForm } from "@/components/admin/settings-forms";
+import { CommerceSettingsForm, LevelForm, SettingsForm } from "@/components/admin/settings-forms";
 import { AdminHeader } from "@/components/admin/ui";
 import { Card, SectionTitle } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
@@ -20,6 +20,7 @@ export default async function AdminSettings() {
   return (
     <>
       <AdminHeader title={t("staffNav.settings")} subtitle={t("admin.settingsSubtitle")} />
+      <Card className="mb-6 p-6"><CommerceSettingsForm settings={settings as PlatformSettings} /></Card>
       <Card className="p-6"><SettingsForm settings={settings as PlatformSettings} /></Card>
       <section className="mt-8">
         <SectionTitle>{t("admin.levels")}</SectionTitle>

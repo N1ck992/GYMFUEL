@@ -29,7 +29,7 @@ export function CustomerScanner() {
           setPaused(true);
           if (parsed.kind === "venue") {
             router.push(`/v/${encodeURIComponent(parsed.code)}`);
-          } else if (parsed.kind === "reward") {
+          } else if (parsed.kind === "reward" || parsed.kind === "customer") {
             setError(t("scan.isReward"));
           } else {
             setError(t("scan.notVenue"));

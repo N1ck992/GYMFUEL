@@ -54,6 +54,30 @@ export function translateNotification(t: I18n["t"], n: { kind: string; title: st
       const level = after(n.title, "Level up: ");
       return { title: level ? t("n.level.title", { level }) : n.title, body: t("n.level.body") };
     }
+    case "purchase": {
+      const m = n.title.match(/^Purchase: (\d+) x (.+)$/);
+      return { title: m ? t("n.purchase.title", { n: m[1], product: m[2] }) : n.title, body: t("n.purchase.body") };
+    }
+    case "credits_purchase": {
+      const m = n.title.match(/\+(\d+)/);
+      return { title: m ? t("n.creditsBought.title", { n: m[1] }) : n.title, body: t("n.creditsBought.body") };
+    }
+    case "portion_redeemed": {
+      const product = after(n.title, "Portion redeemed: ");
+      const m = n.body.match(/(-?\d+) portions left\. Redeemed at (.+)\.$/);
+      return {
+        title: product ? t("n.portion.title", { product }) : n.title,
+        body: m ? t("n.portion.body", { n: m[1], venue: m[2] }) : n.body,
+      };
+    }
+    case "credits_spent": {
+      const amount = n.title.match(/-(\d+)/);
+      const m = n.body.match(/^(.*) at (.+)\. Balance: (\d+)\.$/);
+      return {
+        title: amount ? t("n.spent.title", { n: amount[1] }) : n.title,
+        body: m ? t("n.spent.body", { item: m[1] === "Purchase" ? t("wallet.txSpent") : m[1], venue: m[2], n: m[3] }) : n.body,
+      };
+    }
     default:
       return raw; // new_campaign etc.: admin-written content
   }

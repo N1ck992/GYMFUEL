@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, ExternalLink, Gift, MapPin, Phone, ScanLine } from "lucide-react";
 import { VenueCover, VenueLogo } from "@/components/brand";
 import { RewardCard } from "@/components/customer/reward-card";
+import { Reviews } from "@/components/reviews/reviews";
+import { RatingPill } from "@/components/reviews/stars";
+import { TrainerAvatars } from "@/components/reviews/trainer-avatars";
+import { ProductImage } from "@/components/shop/product-image";
+import { getCatalog, productAvailableAt } from "@/lib/commerce";
+import type { Review, Trainer } from "@/lib/types";
 import { ButtonLink, Card, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getVenuesWithPromos } from "@/lib/data";
@@ -14,12 +20,21 @@ export async function generateMetadata() {
 
 export default async function VenuePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireUser(`/venues/${id}`);
+  const { supabase, profile } = await requireUser(`/venues/${id}`);
   const { t, category, date } = await getI18n();
   const { venues, campaigns, rewards } = await getVenuesWithPromos(supabase);
   const venue = venues.find((v) => v.id === id);
   if (!venue) notFound();
-  const { data: settings } = await supabase.from("platform_settings").select("checkin_points, checkin_cooldown_hours, checkin_rule").single();
+  const [{ data: settings }, { data: trainers }, { data: reviews }, { data: canReview }, { products }, { data: balances }] = await Promise.all([
+    supabase.from("platform_settings").select("checkin_points, checkin_cooldown_hours, checkin_rule").single(),
+    supabase.from("trainers").select("*").eq("venue_id", venue.id).eq("is_active", true).order("sort_order").order("name"),
+    supabase.rpc("get_venue_reviews", { p_venue_id: venue.id, p_limit: 30 }),
+    supabase.rpc("can_review_venue", { p_venue: venue.id }),
+    getCatalog(supabase),
+    supabase.from("product_balances").select("product_id, portions").eq("user_id", profile.id),
+  ]);
+  const proteinsHere = products.filter((p) => productAvailableAt(p, venue.id));
+  const myPortions = (productId: string) => (balances ?? []).find((b) => b.product_id === productId)?.portions ?? 0;
   const venueCampaigns = campaigns.filter((c) => c.venueIds.includes(venue.id));
   const venueRewards = rewards.filter((r) =>
     r.unlock_method === "checkin"
@@ -37,12 +52,11 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
       <div className="-mx-5 overflow-hidden">
         <VenueCover url={venue.cover_url} category={venue.category} name={venue.name} label={category(venue.category)} className="h-56 w-full" />
       </div>
-      <div className="-mt-14 flex items-end gap-4">
+      <div className="relative -mt-14">
         <VenueLogo url={venue.logo_url} category={venue.category} className="size-20 ring-4 ring-bg" />
-        <div className="min-w-0 pb-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">{category(venue.category)}</p>
-          <h1 className="font-display text-3xl font-black uppercase leading-none">{venue.name}</h1>
-        </div>
+        <p className="mt-3 text-xs font-bold uppercase tracking-wider text-accent">{category(venue.category)}</p>
+        <h1 className="font-display text-3xl font-black uppercase leading-none">{venue.name}</h1>
+        <div className="mt-2"><RatingPill avg={venue.rating_avg} count={venue.rating_count} label={t("reviews.ratingLabel", { avg: Number(venue.rating_avg).toFixed(1), n: venue.rating_count })} /></div>
       </div>
       {venue.description && <p className="text-muted">{venue.description}</p>}
 
@@ -53,6 +67,30 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
         {venue.opening_hours && <div className="flex items-center gap-3 p-4"><Clock className="size-5 text-accent" />{venue.opening_hours}</div>}
         {venue.phone && <a href={`tel:${venue.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 p-4"><Phone className="size-5 text-accent" />{venue.phone}</a>}
       </Card>
+
+      {(trainers ?? []).length > 0 && (
+        <section>
+          <SectionTitle>{t("trainers.title")}</SectionTitle>
+          <TrainerAvatars trainers={(trainers ?? []) as Trainer[]} />
+        </section>
+      )}
+
+      {proteinsHere.length > 0 && (
+        <section>
+          <SectionTitle action={<Link href="/shop" className="text-xs font-bold uppercase tracking-wider text-accent">{t("nav.shop")}</Link>}>{t("venue.proteinHere")}</SectionTitle>
+          <div className="space-y-2">
+            {proteinsHere.map((p) => (
+              <Link key={p.id} href={`/shop/${p.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
+                <ProductImage url={p.image_url} name={p.name} className="size-12 rounded-xl" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{p.name}</p>
+                  <p className="text-xs text-muted">{t("shop.youHave", { n: myPortions(p.id) })}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {venueCampaigns.length > 0 && (
         <section>
@@ -83,6 +121,11 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
         ) : (
           <Card className="flex items-center gap-3 p-4 text-sm text-muted"><Gift className="size-5" />{t("venue.noRewards")}</Card>
         )}
+      </section>
+
+      <section>
+        <SectionTitle>{t("reviews.titleCount", { n: venue.rating_count })}</SectionTitle>
+        <Reviews kind="venue" targetId={venue.id} reviews={(reviews ?? []) as Review[]} canReview={!!canReview} />
       </section>
 
       <section>

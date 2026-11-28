@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck, Gift, MapPin, Megaphone, Star, Timer, UserPlus, Zap } from "lucide-react";
+import { Bell, CheckCheck, Coins, CupSoda, Gift, MapPin, Megaphone, ShoppingBag, Star, Timer, UserPlus, Zap } from "lucide-react";
 import { clsx } from "clsx";
 import { Button, EmptyState } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +14,7 @@ type N = { id: string; kind: string; title: string; body: string; link: string |
 const ICONS: Record<string, typeof Bell> = {
   welcome: Star, check_in: MapPin, reward_unlocked: Gift, reward_redeemed: Gift, reward_expiring: Timer,
   new_campaign: Megaphone, new_venue: MapPin, referral_bonus: UserPlus, level_up: Zap,
+  purchase: ShoppingBag, credits_purchase: Coins, portion_redeemed: CupSoda, credits_spent: Coins,
 };
 
 export function NotificationList({ items }: { items: N[] }) {

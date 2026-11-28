@@ -18,6 +18,7 @@ export interface Profile {
   lifetime_points: number;
   level_code: string | null;
   referral_code: string;
+  credits_balance: number;
   created_at: string;
 }
 
@@ -46,6 +47,8 @@ export interface Venue {
   status: "active" | "disabled";
   checkin_enabled: boolean;
   checkin_points_override: number | null;
+  rating_avg: number;
+  rating_count: number;
   created_at: string;
 }
 
@@ -112,6 +115,8 @@ export interface PlatformSettings {
   referral_invitee_points: number;
   reward_qr_ttl_minutes: number;
   timezone: string;
+  test_payments_enabled: boolean;
+  wallet_qr_ttl_minutes: number;
 }
 
 /** Shape returned by SECURITY DEFINER RPCs. */
@@ -121,3 +126,67 @@ export const VENUE_CATEGORIES: VenueCategory[] = [
   "fitness_club", "gym", "fitness_bar", "supplement_store", "sports_recovery", "wellness", "other",
 ];
 export const REWARD_TYPES: RewardType[] = ["free_product", "discount", "bonus_points", "special_offer", "sample"];
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  image_url: string | null;
+  available_all_venues: boolean;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface ProductPackage {
+  id: string;
+  product_id: string;
+  portions: number;
+  price_azn: number;
+  label: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface CreditPackage {
+  id: string;
+  credits: number;
+  bonus_credits: number;
+  price_azn: number;
+  label: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface Trainer {
+  id: string;
+  venue_id: string;
+  name: string;
+  specialty: string;
+  bio: string;
+  photo_url: string | null;
+  instagram: string | null;
+  is_active: boolean;
+  sort_order: number;
+  rating_avg: number;
+  rating_count: number;
+}
+
+export interface VenueItem {
+  id: string;
+  venue_id: string;
+  name: string;
+  price_credits: number;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface Review {
+  id: string;
+  rating: number;
+  comment: string;
+  author: string;
+  avatar_url: string | null;
+  is_mine: boolean;
+  created_at: string;
+  updated_at: string;
+}

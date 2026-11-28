@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ChevronRight, LayoutDashboard, LogOut, Pencil, UserPlus } from "lucide-react";
+import { Activity, Bell, ChevronRight, Gift, LayoutDashboard, LogOut, Pencil, UserPlus, Wallet } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, LevelBadge } from "@/components/brand";
 import { Card, SectionTitle } from "@/components/ui";
@@ -23,6 +23,9 @@ export default async function ProfilePage() {
   const lvl = levelInfo(profile, levels);
 
   const links = [
+    { href: "/wallet", label: t("wallet.myWallet"), icon: Wallet },
+    { href: "/rewards", label: t("home.myRewards"), icon: Gift },
+    { href: "/activity", label: t("home.myActivity"), icon: Activity },
     { href: "/profile/edit", label: t("profile.edit"), icon: Pencil },
     { href: "/invite", label: t("invite.title"), icon: UserPlus },
     { href: "/notifications", label: t("nav.notifications"), icon: Bell },

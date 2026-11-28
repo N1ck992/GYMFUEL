@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, Compass, Gift, ScanLine, Timer } from "lucide-react";
+import { ArrowRight, Coins, Compass, CupSoda, Gift, QrCode, ScanLine, ShoppingBag, Timer } from "lucide-react";
 import { LevelBadge } from "@/components/brand";
 import { NearbyVenues } from "@/components/customer/venue-list";
 import { EmptyState, SectionTitle } from "@/components/ui";
@@ -23,6 +23,10 @@ export default async function HomePage() {
       .eq("user_id", profile.id).eq("status", "available").gt("expires_at", nowIso),
     supabase.from("user_rewards").select("id, reward_id, status, expires_at").eq("user_id", profile.id),
   ]);
+  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name)")
+    .eq("user_id", profile.id).gt("portions", 0);
+  const wallet = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string } }));
+  const totalPortions = wallet.reduce((sum, w) => sum + w.portions, 0);
   const lvl = levelInfo(profile, levels);
 
   // Featured: prefer the protein-shake style first-visit campaign, else the newest live campaign.
@@ -47,11 +51,41 @@ export default async function HomePage() {
         <p className="mt-2 text-muted">{t("home.waiting")}</p>
       </section>
 
+      <section className="overflow-hidden rounded-[var(--radius-card)] border border-accent/30 bg-[#11150c]">
+        <div className="grid grid-cols-2">
+          <div className="p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{t("home.portions")}</p>
+            <p className="font-display text-5xl font-black tabular-nums text-accent">{totalPortions}</p>
+          </div>
+          <div className="border-l border-line p-5">
+            <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted"><Coins className="size-3.5" />{t("wallet.credits")}</p>
+            <p className="font-display text-5xl font-black tabular-nums">{number(profile.credits_balance)}</p>
+          </div>
+        </div>
+        {wallet.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-5 pb-4">
+            {wallet.map((w) => (
+              <Link key={w.product.id} href={`/shop/${w.product.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line-2 bg-card px-3 py-1.5 text-xs font-semibold">
+                <CupSoda className="size-3.5 text-accent" />{w.product.name} <span className="font-black text-accent">×{w.portions}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-2 border-t border-line p-3">
+          <Link href="/wallet" className="flex h-16 items-center justify-center gap-2 rounded-2xl bg-accent font-display text-base font-black uppercase text-accent-ink animate-glow active:scale-[0.98]">
+            <QrCode className="size-6" strokeWidth={2.5} /> {t("nav.myQr")}
+          </Link>
+          <Link href="/shop" className="flex h-16 items-center justify-center gap-2 rounded-2xl border border-line-2 bg-card font-display text-base font-black uppercase active:scale-[0.98]">
+            <ShoppingBag className="size-5" /> {t("home.buy")}
+          </Link>
+        </div>
+      </section>
+
       <section className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-card">
         <div className="flex items-start justify-between p-5 pb-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{t("home.balance")}</p>
-            <p className="font-display text-5xl font-black tabular-nums text-accent">{number(profile.points_balance)}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{t("home.bonusBalance")}</p>
+            <p className="font-display text-4xl font-black tabular-nums">{number(profile.points_balance)}</p>
           </div>
           <LevelBadge name={lvl.current.name} color={lvl.current.color} />
         </div>
@@ -75,15 +109,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="space-y-3">
-        <Link href="/scan" className="flex h-20 items-center justify-center gap-3 rounded-[var(--radius-card)] bg-accent font-display text-xl font-black uppercase tracking-wide text-accent-ink animate-glow active:scale-[0.98]">
-          <ScanLine className="size-7" strokeWidth={2.5} /> {t("home.scan")}
-        </Link>
+      <section>
         <div className="grid grid-cols-3 gap-2">
           {[
             { href: "/discover", label: t("home.findVenues"), icon: Compass },
+            { href: "/scan", label: t("home.checkIn"), icon: ScanLine },
             { href: "/rewards", label: t("home.myRewards"), icon: Gift },
-            { href: "/activity", label: t("home.myActivity"), icon: Activity },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-card px-2 py-4 text-center text-[11px] font-bold uppercase tracking-wider active:scale-[0.98]">
               <Icon className="size-6 text-accent" />

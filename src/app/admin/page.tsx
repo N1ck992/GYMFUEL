@@ -5,6 +5,7 @@ import { BarChart } from "@/components/bar-chart";
 import { Card, SectionTitle, Stat } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { seriesFor, type Overview } from "@/lib/admin-stats";
+import { formatAzn } from "@/lib/commerce";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -16,8 +17,17 @@ export default async function AdminOverview() {
   const { supabase } = await requireRole(["super_admin"], "/admin");
   const i18n = await getI18n();
   const { t, number } = i18n;
-  const { data } = await supabase.rpc("admin_overview", { p_days: 30 });
+  const [{ data }, { data: salesData }] = await Promise.all([
+    supabase.rpc("admin_overview", { p_days: 30 }),
+    supabase.rpc("admin_sales_overview", { p_days: 30 }),
+  ]);
   const o = data as Overview;
+  const sales = salesData as {
+    revenue: number; orders: number; buyers: number; portions_sold: number; portions_redeemed: number; portions_outstanding: number;
+    credits_sold: number; credits_spent: number; credits_outstanding: number;
+    series: { day: string; revenue: number; portions: number }[];
+    top_products: { id: string; name: string; sold: number; redeemed: number; revenue: number }[];
+  } | null;
 
   return (
     <>
@@ -26,6 +36,26 @@ export default async function AdminOverview() {
         <Link href="/admin/security" className="mb-6 flex items-center gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
           <ShieldAlert className="size-5" /> {t("admin.suspicious24h", { n: o.security_events_24h })}
         </Link>
+      )}
+      {sales && (
+        <>
+          <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label={t("adminShop.revenue")} value={formatAzn(Number(sales.revenue))} hint={t("adminShop.ordersBuyers", { orders: sales.orders, buyers: sales.buyers })} accent />
+            <Stat label={t("adminShop.portionsSold")} value={number(sales.portions_sold)} hint={t("adminShop.redeemedN", { n: sales.portions_redeemed })} />
+            <Stat label={t("adminShop.portionsOutstanding")} value={number(sales.portions_outstanding)} />
+            <Stat label={t("adminShop.creditsSoldSpent")} value={`${number(sales.credits_sold)} / ${number(sales.credits_spent)}`} hint={t("adminShop.outstandingN", { n: sales.credits_outstanding })} />
+          </div>
+          <div className="mb-8 grid gap-4 lg:grid-cols-2">
+            <Card className="p-5">
+              <SectionTitle>{t("adminShop.revenueChart")}</SectionTitle>
+              <BarChart ariaLabel={t("adminShop.revenueChart")} unit=" ₼" data={(sales.series ?? []).map((d) => ({ label: `${new Date(`${d.day}T12:00:00Z`).getUTCDate()}`, tip: i18n.date(`${d.day}T12:00:00Z`, { year: false }), value: Number(d.revenue) }))} />
+            </Card>
+            <Card className="p-5">
+              <SectionTitle>{t("adminShop.portionsChart")}</SectionTitle>
+              <BarChart ariaLabel={t("adminShop.portionsChart")} data={(sales.series ?? []).map((d) => ({ label: `${new Date(`${d.day}T12:00:00Z`).getUTCDate()}`, tip: i18n.date(`${d.day}T12:00:00Z`, { year: false }), value: Number(d.portions) }))} />
+            </Card>
+          </div>
+        </>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={t("admin.registeredUsers")} value={number(o.total_users)} hint={t("admin.plusThisPeriod", { n: o.new_users })} />

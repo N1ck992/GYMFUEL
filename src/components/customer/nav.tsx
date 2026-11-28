@@ -1,16 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Gift, Home, ScanLine, User } from "lucide-react";
+import { Compass, Home, QrCode, ShoppingBag, User } from "lucide-react";
 import { clsx } from "clsx";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
 
 const items: { href: string; label: MessageKey; icon: typeof Home; primary?: boolean }[] = [
   { href: "/home", label: "nav.home", icon: Home },
+  { href: "/shop", label: "nav.shop", icon: ShoppingBag },
+  { href: "/wallet", label: "nav.myQr", icon: QrCode, primary: true },
   { href: "/discover", label: "nav.discover", icon: Compass },
-  { href: "/scan", label: "nav.scan", icon: ScanLine, primary: true },
-  { href: "/rewards", label: "nav.rewards", icon: Gift },
   { href: "/profile", label: "nav.profile", icon: User },
 ];
 
@@ -25,7 +25,7 @@ export function CustomerNav() {
           if (primary) {
             return (
               <li key={href} className="flex justify-center">
-                <Link href={href} aria-label={t("home.scan")}
+                <Link href={href} aria-label={t("nav.myQr")}
                   className="-mt-7 grid size-16 place-items-center rounded-2xl bg-accent text-accent-ink shadow-[0_8px_30px_rgb(198_255_69/0.35)] transition active:scale-95">
                   <Icon className="size-7" strokeWidth={2.5} />
                 </Link>

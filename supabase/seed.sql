@@ -75,3 +75,45 @@ insert into public.rewards (id, title, description, reward_type, unlock_method, 
    '20% off any single purchase in store.', 'discount', 'points', 150,
    '44444444-4444-4444-8444-444444444444', 'silver', 30, 2, null, 'Silver level and above')
 on conflict (id) do nothing;
+
+-- =====================================================================
+-- Commerce demo catalog: protein products, packages, credits, venue menus
+-- =====================================================================
+insert into public.products (id, name, description, available_all_venues, sort_order) values
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'Whey Chocolate', '30 g whey isolate shaken with milk or water. 24 g protein.', true, 1),
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'Whey Vanilla', '30 g whey isolate, vanilla. 24 g protein.', true, 2),
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', 'Vegan Berry', 'Pea & rice protein with berries. 21 g protein.', false, 3)
+on conflict (id) do nothing;
+insert into public.product_venues (product_id, venue_id) values
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', '11111111-1111-4111-8111-111111111111'),
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', '33333333-3333-4333-8333-333333333333')
+on conflict do nothing;
+insert into public.product_packages (product_id, portions, price_azn, label, sort_order)
+select p.id, x.portions, x.price, x.label, x.sort
+from public.products p
+cross join (values (1, 6.00, '', 1), (5, 27.00, '-10%', 2), (10, 50.00, '-17%', 3)) as x(portions, price, label, sort)
+where p.id in ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'cccccccc-cccc-4ccc-8ccc-ccccccccccc3')
+  and not exists (select 1 from public.product_packages pp where pp.product_id = p.id);
+
+insert into public.credit_packages (credits, bonus_credits, price_azn, label, sort_order)
+select * from (values (10, 0, 10.00, '', 1), (50, 5, 50.00, '+5', 2), (100, 15, 100.00, '+15', 3)) as x
+where not exists (select 1 from public.credit_packages);
+
+insert into public.venue_items (venue_id, name, price_credits, sort_order)
+select v, n, c, s from (values
+  ('11111111-1111-4111-8111-111111111111'::uuid, 'Protein bar', 4, 1),
+  ('11111111-1111-4111-8111-111111111111'::uuid, 'Water 0.5 L', 1, 2),
+  ('11111111-1111-4111-8111-111111111111'::uuid, 'Electrolyte drink', 3, 3),
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'Pre-workout shot', 5, 1),
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'Towel rental', 2, 2)
+) as x(v, n, c, s)
+where not exists (select 1 from public.venue_items);
+
+insert into public.trainers (venue_id, name, specialty, bio, sort_order)
+select v, n, sp, b, s from (values
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'Rauf Mammadov', 'Powerlifting · Strength', 'National-level powerlifter. 8 years coaching squat, bench and deadlift technique.', 1),
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'Leyla Hasanova', 'Functional training', 'Functional and mobility coach. Small-group sessions every morning.', 2),
+  ('33333333-3333-4333-8333-333333333333'::uuid, 'Elvin Aliyev', 'Bodybuilding · Nutrition', 'IFBB competitor. Hypertrophy programs and nutrition plans.', 1),
+  ('33333333-3333-4333-8333-333333333333'::uuid, 'Nigar Guliyeva', 'Yoga · Pilates', 'Certified yoga and pilates instructor.', 2)
+) as x(v, n, sp, b, s)
+where not exists (select 1 from public.trainers);

@@ -26,8 +26,9 @@ export function StaffScanner() {
         manualPlaceholder={t("staff.manualPlaceholder")}
         onResult={(text) => {
           setPaused(true);
-          const parsed = parseScannedCode(text, "reward");
-          if (parsed.kind === "reward") router.push(`/staff/redeem/${encodeURIComponent(parsed.code)}`);
+          const parsed = parseScannedCode(text, "customer");
+          if (parsed.kind === "customer") router.push(`/staff/c/${encodeURIComponent(parsed.code)}`);
+          else if (parsed.kind === "reward") router.push(`/staff/redeem/${encodeURIComponent(parsed.code)}`);
           else if (parsed.kind === "venue") setError(t("staff.isVenueCode"));
           else setError(t("staff.notReward"));
         }}
