@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff, VENUE_COOKIE } from "@/lib/staff";
 import type { FormState } from "@/lib/forms";
+import { getI18n } from "@/i18n/server";
 
 export async function selectVenueAction(formData: FormData) {
   const id = String(formData.get("venue_id") ?? "");
@@ -16,16 +17,17 @@ export async function selectVenueAction(formData: FormData) {
 
 export async function updateVenueInfoAction(_: FormState, formData: FormData): Promise<FormState> {
   const { supabase, current } = await requireStaff();
-  if (!current) return { error: "No venue selected." };
+  const { t } = await getI18n();
+  if (!current) return { error: t("staff.noVenueSelected") };
   const { data } = await supabase.rpc("staff_update_venue", {
     p_venue_id: current.venue.id,
     p_description: String(formData.get("description") ?? ""),
     p_phone: String(formData.get("phone") ?? ""),
     p_opening_hours: String(formData.get("opening_hours") ?? ""),
   });
-  if (!data?.ok) return { error: "You don't have permission to edit this venue." };
+  if (!data?.ok) return { error: t("error.FORBIDDEN") };
   revalidatePath("/staff/settings");
-  return { message: "Venue info saved." };
+  return { message: t("staff.venueSaved") };
 }
 
 export async function toggleRewardAction(formData: FormData) {

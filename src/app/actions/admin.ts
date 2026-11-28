@@ -5,15 +5,22 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/lib/forms";
+import { getI18n } from "@/i18n/server";
+import type { I18n, MessageKey } from "@/i18n/translate";
 
 async function admin() {
-  return requireRole(["super_admin"], "/admin");
+  const session = await requireRole(["super_admin"], "/admin");
+  return { ...session, t: (await getI18n()).t };
 }
 
-function issues(error: z.ZodError) {
+/** Custom messages are written as "k:<message key>" and translated here. */
+function issues(error: z.ZodError, t: I18n["t"]) {
   const fe: Record<string, string> = {};
-  error.issues.forEach((i) => (fe[String(i.path[0])] ??= i.message));
-  return { fieldErrors: fe, error: "Please fix the highlighted fields." };
+  error.issues.forEach((i) => {
+    const msg = i.message.startsWith("k:") ? t(i.message.slice(2) as MessageKey) : i.message;
+    fe[String(i.path[0])] ??= msg;
+  });
+  return { fieldErrors: fe, error: t("admin.v.fix") };
 }
 
 const optUrl = z.string().trim().max(1024).transform((v) => v || null).pipe(z.string().url().nullable());
@@ -46,16 +53,16 @@ const venueSchema = z.object({
 });
 
 export async function saveVenueAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, profile } = await admin();
+  const { supabase, profile, t } = await admin();
   const parsed = venueSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return issues(parsed.error);
+  if (!parsed.success) return issues(parsed.error, t);
   const id = String(formData.get("id") ?? "");
   if (id) {
     const { error } = await supabase.from("venues").update(parsed.data).eq("id", id);
     if (error) return { error: error.message };
     revalidatePath(`/admin/venues/${id}`);
     revalidatePath("/admin/venues");
-    return { message: "Venue saved." };
+    return { message: t("admin.venueSaved") };
   }
   const { data, error } = await supabase.from("venues").insert({ ...parsed.data, created_by: profile.id }).select("id").single();
   if (error) return { error: error.message };
@@ -91,16 +98,16 @@ const rewardSchema = z.object({
   per_user_limit: z.coerce.number().int().min(1).max(1000),
   is_active: bool,
 }).superRefine((d, ctx) => {
-  if (d.unlock_method === "points" && d.points_cost <= 0) ctx.addIssue({ code: "custom", path: ["points_cost"], message: "Points rewards need a cost" });
-  if (d.reward_type === "bonus_points" && d.bonus_points <= 0) ctx.addIssue({ code: "custom", path: ["bonus_points"], message: "Set the bonus amount" });
-  if (d.unlock_method === "checkin" && !d.campaign_id && !d.venue_id) ctx.addIssue({ code: "custom", path: ["venue_id"], message: "Check-in rewards need a campaign or a venue" });
-  if (d.starts_at && d.ends_at && d.ends_at <= d.starts_at) ctx.addIssue({ code: "custom", path: ["ends_at"], message: "Must be after start" });
+  if (d.unlock_method === "points" && d.points_cost <= 0) ctx.addIssue({ code: "custom", path: ["points_cost"], message: "k:admin.v.pointsCost" });
+  if (d.reward_type === "bonus_points" && d.bonus_points <= 0) ctx.addIssue({ code: "custom", path: ["bonus_points"], message: "k:admin.v.bonus" });
+  if (d.unlock_method === "checkin" && !d.campaign_id && !d.venue_id) ctx.addIssue({ code: "custom", path: ["venue_id"], message: "k:admin.v.checkinTarget" });
+  if (d.starts_at && d.ends_at && d.ends_at <= d.starts_at) ctx.addIssue({ code: "custom", path: ["ends_at"], message: "k:admin.v.afterStart" });
 });
 
 export async function saveRewardAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await admin();
+  const { supabase, t } = await admin();
   const parsed = rewardSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return issues(parsed.error);
+  if (!parsed.success) return issues(parsed.error, t);
   const { starts_at, ...rest } = parsed.data;
   const row = { ...rest, ...(starts_at ? { starts_at } : {}) };
   const id = String(formData.get("id") ?? "");
@@ -125,9 +132,9 @@ const campaignSchema = z.object({
 });
 
 export async function saveCampaignAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, profile } = await admin();
+  const { supabase, profile, t } = await admin();
   const parsed = campaignSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return issues(parsed.error);
+  if (!parsed.success) return issues(parsed.error, t);
   const venueIds = formData.getAll("venue_ids").map(String).filter(Boolean);
   const { starts_at, ...rest } = parsed.data;
   const row = { ...rest, ...(starts_at ? { starts_at } : {}) };
@@ -172,33 +179,33 @@ export async function userAdminAction(formData: FormData) {
 
 // ---------------------------------------------------------------- Staff
 export async function assignStaffAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await admin();
+  const { supabase, t } = await admin();
   const { data } = await supabase.rpc("admin_assign_staff", {
     p_email: String(formData.get("email") ?? ""),
     p_venue_id: String(formData.get("venue_id") ?? ""),
     p_staff_role: String(formData.get("staff_role") ?? "staff"),
     p_can_edit_promotions: formData.get("can_edit_promotions") === "on",
   });
-  if (!data?.ok) return { error: data?.code === "USER_NOT_FOUND" ? "No account with that email. Create one below." : "Could not assign staff." };
+  if (!data?.ok) return { error: data?.code === "USER_NOT_FOUND" ? t("admin.userNotFound") : t("admin.assignFailed") };
   revalidatePath("/admin/staff");
-  return { message: "Staff member assigned." };
+  return { message: t("admin.staffAssigned") };
 }
 
 const createStaffSchema = z.object({
   first_name: z.string().trim().min(1).max(60),
   last_name: z.string().trim().max(60).default(""),
   email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(10, "At least 10 characters").max(72),
-  venue_id: z.string().uuid("Choose a venue"),
+  password: z.string().min(10, "k:admin.v.password10").max(72),
+  venue_id: z.string().uuid("k:admin.v.chooseVenue"),
   staff_role: z.enum(["manager", "staff"]),
 });
 
 export async function createStaffAccountAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await admin();
+  const { supabase, t } = await admin();
   const parsed = createStaffSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return issues(parsed.error);
+  if (!parsed.success) return issues(parsed.error, t);
   const service = createAdminClient();
-  if (!service) return { error: "SUPABASE_SERVICE_ROLE_KEY is not configured on the server." };
+  if (!service) return { error: t("admin.noServiceKeyShort") };
   const d = parsed.data;
   const { error } = await service.auth.admin.createUser({
     email: d.email,
@@ -210,9 +217,9 @@ export async function createStaffAccountAction(_: FormState, formData: FormData)
   const { data } = await supabase.rpc("admin_assign_staff", {
     p_email: d.email, p_venue_id: d.venue_id, p_staff_role: d.staff_role, p_can_edit_promotions: d.staff_role === "manager",
   });
-  if (!data?.ok) return { error: "Account created but assignment failed." };
+  if (!data?.ok) return { error: t("admin.createdNotAssigned") };
   revalidatePath("/admin/staff");
-  return { message: `Staff account ${d.email} created. Share the password securely.` };
+  return { message: t("admin.staffCreated", { email: d.email }) };
 }
 
 export async function removeStaffAction(formData: FormData) {
@@ -237,13 +244,13 @@ const settingsSchema = z.object({
 });
 
 export async function saveSettingsAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, profile } = await admin();
+  const { supabase, profile, t } = await admin();
   const parsed = settingsSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return issues(parsed.error);
+  if (!parsed.success) return issues(parsed.error, t);
   const { error } = await supabase.from("platform_settings").update({ ...parsed.data, updated_by: profile.id }).eq("id", true);
   if (error) return { error: error.message };
   revalidatePath("/admin/settings");
-  return { message: "Settings saved." };
+  return { message: t("set.saved") };
 }
 
 const levelSchema = z.object({
@@ -256,12 +263,12 @@ const levelSchema = z.object({
 });
 
 export async function saveLevelAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await admin();
+  const { supabase, t } = await admin();
   const parsed = levelSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return issues(parsed.error);
+  if (!parsed.success) return issues(parsed.error, t);
   const { error } = await supabase.from("membership_levels").upsert(parsed.data, { onConflict: "code" });
-  if (error) return { error: error.code === "23505" ? "Another level already uses that points threshold." : error.message };
+  if (error) return { error: error.code === "23505" ? t("set.thresholdTaken") : error.message };
   await supabase.rpc("recalculate_levels");
   revalidatePath("/admin/settings");
-  return { message: `${parsed.data.name} saved — member levels recalculated.` };
+  return { message: t("set.levelSaved", { level: parsed.data.name }) };
 }

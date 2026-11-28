@@ -1,6 +1,8 @@
+"use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
+import { useI18n } from "@/i18n/client";
 
 export function AdminHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
@@ -14,7 +16,8 @@ export function AdminHeader({ title, subtitle, action }: { title: string; subtit
   );
 }
 
-export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
+export function Table({ head, children, empty, emptyText }: { head: ReactNode[]; children: ReactNode; empty?: boolean; emptyText?: string }) {
+  const { t } = useI18n();
   return (
     <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-card">
       <table className="w-full min-w-[40rem] text-left text-sm">
@@ -23,7 +26,7 @@ export function Table({ head, children, empty }: { head: ReactNode[]; children: 
         </thead>
         <tbody className="divide-y divide-line">{children}</tbody>
       </table>
-      {empty && <p className="p-8 text-center text-sm text-muted">Nothing here yet.</p>}
+      {empty && <p className="p-8 text-center text-sm text-muted">{emptyText ?? t("common.nothingYet")}</p>}
     </div>
   );
 }

@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { QrScanner } from "@/components/qr-scanner";
 import { Alert, Button } from "@/components/ui";
 import { parseScannedCode } from "@/lib/qr";
+import { useI18n } from "@/i18n/client";
 
 export function StaffScanner() {
   const router = useRouter();
+  const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   return (
@@ -14,20 +16,20 @@ export function StaffScanner() {
       {error && (
         <div className="space-y-3">
           <Alert>{error}</Alert>
-          <Button variant="secondary" className="w-full" onClick={() => { setError(null); setPaused(false); }}>Scan again</Button>
+          <Button variant="secondary" className="w-full" onClick={() => { setError(null); setPaused(false); }}>{t("scan.again")}</Button>
         </div>
       )}
       <QrScanner
         paused={paused}
-        hint="Ask the customer to open the reward and turn up screen brightness"
-        manualLabel="Enter backup code"
-        manualPlaceholder="8-character backup code"
+        hint={t("staff.scanHint")}
+        manualLabel={t("staff.manualCode")}
+        manualPlaceholder={t("staff.manualPlaceholder")}
         onResult={(text) => {
           setPaused(true);
           const parsed = parseScannedCode(text, "reward");
           if (parsed.kind === "reward") router.push(`/staff/redeem/${encodeURIComponent(parsed.code)}`);
-          else if (parsed.kind === "venue") setError("That's a venue check-in code, not a customer reward.");
-          else setError("Not a GYMFUEL CLUB reward code.");
+          else if (parsed.kind === "venue") setError(t("staff.isVenueCode"));
+          else setError(t("staff.notReward"));
         }}
       />
     </div>

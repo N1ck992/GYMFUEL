@@ -4,9 +4,9 @@ import { LocateFixed, Search } from "lucide-react";
 import { clsx } from "clsx";
 import { VenueCard } from "./venue-card";
 import { EmptyState, Input } from "@/components/ui";
-import { CATEGORY_LABELS } from "@/lib/format";
 import type { VenueWithPromos } from "@/lib/data";
-import type { VenueCategory } from "@/lib/types";
+import { VENUE_CATEGORIES, type VenueCategory } from "@/lib/types";
+import { useI18n } from "@/i18n/client";
 
 function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371000, toRad = (d: number) => (d * Math.PI) / 180;
@@ -39,6 +39,7 @@ function useLocation(auto: boolean) {
 
 /** Home: "Available near you" — sorted by distance when location is available, else newest first. */
 export function NearbyVenues({ venues }: { venues: VenueWithPromos[] }) {
+  const { t } = useI18n();
   const { pos, state, request } = useLocation(true);
   const sorted = useMemo(() => {
     if (!pos) return venues.map((v) => ({ v, d: null as number | null }));
@@ -52,7 +53,7 @@ export function NearbyVenues({ venues }: { venues: VenueWithPromos[] }) {
       {state !== "ok" && (
         <button onClick={request} className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
           <LocateFixed className="size-4" />
-          {state === "loading" ? "Locating…" : state === "denied" ? "Location off — showing all venues" : "Use my location"}
+          {state === "loading" ? t("loc.locating") : state === "denied" ? t("loc.offAll") : t("loc.use")}
         </button>
       )}
       <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 no-scrollbar">
@@ -66,10 +67,11 @@ export function NearbyVenues({ venues }: { venues: VenueWithPromos[] }) {
   );
 }
 
-const CATS = Object.keys(CATEGORY_LABELS) as VenueCategory[];
+const CATS = VENUE_CATEGORIES;
 
 /** Discover page: search + category + rewards + location filters. */
 export function DiscoverList({ venues }: { venues: VenueWithPromos[] }) {
+  const { t, category } = useI18n();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<VenueCategory | "all">("all");
   const [withRewards, setWithRewards] = useState(false);
@@ -95,25 +97,25 @@ export function DiscoverList({ venues }: { venues: VenueWithPromos[] }) {
     <div>
       <div className="relative">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search venues" className="pl-12" aria-label="Search venues" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("discover.search")} className="pl-12" aria-label={t("discover.search")} />
       </div>
       <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 no-scrollbar">
-        <button className={chip(withRewards)} onClick={() => setWithRewards((s) => !s)}>With rewards</button>
+        <button className={chip(withRewards)} onClick={() => setWithRewards((s) => !s)}>{t("discover.withRewards")}</button>
         <button
           className={chip(nearMe && state === "ok")}
           onClick={() => { if (!pos) request(); setNearMe((s) => !s); }}
         >
-          {state === "loading" ? "Locating…" : state === "denied" ? "Location off" : "Near me"}
+          {state === "loading" ? t("loc.locating") : state === "denied" ? t("loc.off") : t("discover.nearMe")}
         </button>
         <span className="mx-1 w-px shrink-0 bg-line" />
-        <button className={chip(cat === "all")} onClick={() => setCat("all")}>All</button>
+        <button className={chip(cat === "all")} onClick={() => setCat("all")}>{t("common.all")}</button>
         {CATS.map((c) => (
-          <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>{CATEGORY_LABELS[c]}</button>
+          <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>{category(c)}</button>
         ))}
       </div>
       <div className="mt-5 space-y-4">
         {list.length === 0 ? (
-          <EmptyState title="No venues found" body="Try another search or remove a filter." />
+          <EmptyState title={t("discover.emptyTitle")} body={t("discover.emptyBody")} />
         ) : (
           list.map(({ v, d }) => <VenueCard key={v.id} venue={v} distance={d} />)
         )}

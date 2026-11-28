@@ -116,3 +116,8 @@ export interface PlatformSettings {
 
 /** Shape returned by SECURITY DEFINER RPCs. */
 export type RpcResult<T = Record<string, unknown>> = ({ ok: true } & T) | { ok: false; code: string; [k: string]: unknown };
+
+export const VENUE_CATEGORIES: VenueCategory[] = [
+  "fitness_club", "gym", "fitness_bar", "supplement_store", "sports_recovery", "wellness", "other",
+];
+export const REWARD_TYPES: RewardType[] = ["free_product", "discount", "bonus_points", "special_offer", "sample"];

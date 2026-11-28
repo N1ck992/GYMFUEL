@@ -1,12 +1,16 @@
 import { CustomerScanner } from "@/components/customer/customer-scanner";
 import { PageTitle } from "@/components/ui";
+import { getI18n } from "@/i18n/server";
 
-export const metadata = { title: "Scan" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t("nav.scan") };
+}
 
-export default function ScanPage() {
+export default async function ScanPage() {
+  const { t } = await getI18n();
   return (
     <>
-      <PageTitle eyebrow="Check in" title="Scan venue QR" subtitle="Find the GYMFUEL CLUB code at the entrance or the counter." />
+      <PageTitle eyebrow={t("scan.eyebrow")} title={t("scan.title")} subtitle={t("scan.subtitle")} />
       <CustomerScanner />
     </>
   );

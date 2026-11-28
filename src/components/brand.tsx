@@ -1,5 +1,4 @@
 import { clsx } from "clsx";
-import { CATEGORY_LABELS } from "@/lib/format";
 import type { VenueCategory } from "@/lib/types";
 import { Dumbbell, CupSoda, Pill, HeartPulse, Sparkles, Building2, MapPin } from "lucide-react";
 
@@ -36,8 +35,8 @@ export const CATEGORY_ICONS: Record<VenueCategory, typeof Dumbbell> = {
 };
 
 /** Venue cover with a branded fallback when no photo was uploaded. */
-export function VenueCover({ url, category, name, className }: {
-  url: string | null; category: VenueCategory; name: string; className?: string;
+export function VenueCover({ url, category, name, label, className }: {
+  url: string | null; category: VenueCategory; name: string; label: string; className?: string;
 }) {
   const Icon = CATEGORY_ICONS[category] ?? MapPin;
   if (url) {
@@ -48,7 +47,7 @@ export function VenueCover({ url, category, name, className }: {
     <div
       className={clsx("relative overflow-hidden bg-bg-2", className)}
       role="img"
-      aria-label={`${name} — ${CATEGORY_LABELS[category]}`}
+      aria-label={`${name} — ${label}`}
       style={{
         backgroundImage:
           "radial-gradient(120% 90% at 100% 0%, rgb(198 255 69 / 0.18), transparent 60%), repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 14px)",
@@ -56,7 +55,7 @@ export function VenueCover({ url, category, name, className }: {
     >
       <Icon className="absolute -bottom-4 -right-3 size-28 text-accent/25" strokeWidth={1.25} />
       <span className="absolute left-4 top-4 font-display text-[10px] font-black uppercase tracking-[0.25em] text-accent/80">
-        {CATEGORY_LABELS[category]}
+        {label}
       </span>
     </div>
   );

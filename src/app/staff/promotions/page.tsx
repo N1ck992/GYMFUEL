@@ -2,13 +2,16 @@ import { Megaphone } from "lucide-react";
 import { toggleRewardAction } from "@/app/actions/staff";
 import { Badge, Button, Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { requireStaff } from "@/lib/staff";
-import { formatDate, REWARD_TYPE_LABELS } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type { Reward, RewardType } from "@/lib/types";
 
-export const metadata = { title: "Promotions" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t("staff.promotions") };
+}
 
 export default async function StaffPromotions() {
   const { supabase, current } = await requireStaff("/staff/promotions");
+  const { t, date, rewardType } = await getI18n();
   const venueId = current!.venue.id;
   const [{ data: checkin }, { data: own }] = await Promise.all([
     supabase.rpc("venue_checkin_rewards", { p_venue: venueId }),
@@ -19,27 +22,27 @@ export default async function StaffPromotions() {
 
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow={current!.venue.name} title="Promotions" />
+      <PageTitle eyebrow={current!.venue.name} title={t("staff.promotions")} />
       <section>
-        <SectionTitle>Live check-in offers</SectionTitle>
+        <SectionTitle>{t("staff.liveOffers")}</SectionTitle>
         {live.length ? (
           <div className="space-y-3">
             {live.map((r) => (
               <Card key={r.reward_id} className="border-accent/30 p-5">
-                <Badge tone="success">Active</Badge>
+                <Badge tone="success">{t("common.active")}</Badge>
                 <p className="mt-2 font-display text-xl font-black uppercase">{r.title}</p>
-                <p className="text-sm text-muted">{r.campaign_name ?? REWARD_TYPE_LABELS[r.reward_type]}{r.ends_at ? ` · ends ${formatDate(r.ends_at)}` : ""}</p>
+                <p className="text-sm text-muted">{r.campaign_name ?? rewardType(r.reward_type)}{r.ends_at ? ` · ${t("rewards.ends", { date: date(r.ends_at) })}` : ""}</p>
                 {r.description && <p className="mt-2 text-sm text-muted">{r.description}</p>}
               </Card>
             ))}
           </div>
         ) : (
-          <EmptyState icon={<Megaphone className="size-7" />} title="No live offers" body="Customers still earn points on every check-in." />
+          <EmptyState icon={<Megaphone className="size-7" />} title={t("staff.noOffersTitle")} body={t("staff.noOffersBody")} />
         )}
       </section>
 
       <section>
-        <SectionTitle>Venue rewards</SectionTitle>
+        <SectionTitle>{t("staff.venueRewards")}</SectionTitle>
         {venueRewards.length ? (
           <div className="space-y-3">
             {venueRewards.map((r) => (
@@ -47,25 +50,25 @@ export default async function StaffPromotions() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display font-black uppercase">{r.title}</p>
                   <p className="text-xs text-muted">
-                    {r.unlock_method === "points" ? `${r.points_cost} pts` : "Check-in reward"} · {r.claimed_count}{r.total_quantity != null ? `/${r.total_quantity}` : ""} claimed
+                    {r.unlock_method === "points" ? t("unit.pts", { n: r.points_cost }) : t("staff.checkinReward")} · {t("staff.claimed", { n: `${r.claimed_count}${r.total_quantity != null ? `/${r.total_quantity}` : ""}` })}
                   </p>
                 </div>
                 {current!.can_edit_promotions ? (
                   <form action={toggleRewardAction}>
                     <input type="hidden" name="reward_id" value={r.id} />
                     <input type="hidden" name="active" value={String(!r.is_active)} />
-                    <Button size="sm" variant={r.is_active ? "secondary" : "primary"}>{r.is_active ? "Pause" : "Resume"}</Button>
+                    <Button size="sm" variant={r.is_active ? "secondary" : "primary"}>{r.is_active ? t("staff.pause") : t("staff.resume")}</Button>
                   </form>
                 ) : (
-                  <Badge tone={r.is_active ? "success" : "muted"}>{r.is_active ? "Active" : "Paused"}</Badge>
+                  <Badge tone={r.is_active ? "success" : "muted"}>{r.is_active ? t("common.active") : t("staff.paused")}</Badge>
                 )}
               </Card>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted">No rewards are tied to this venue only.</p>
+          <p className="text-sm text-muted">{t("staff.noVenueRewards")}</p>
         )}
-        {!current!.can_edit_promotions && <p className="mt-3 text-xs text-muted">Contact the platform admin to change promotions.</p>}
+        {!current!.can_edit_promotions && <p className="mt-3 text-xs text-muted">{t("staff.contactAdmin")}</p>}
       </section>
     </div>
   );

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Check, Gift, MapPin } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
-import { errorMessage, formatDateTime } from "@/lib/format";
+import { useI18n } from "@/i18n/client";
 
 type Result = {
   ok: boolean;
@@ -22,6 +22,7 @@ function getPosition(): Promise<GeolocationPosition> {
 }
 
 export function CheckInPanel({ code, points, gpsRequired, venueName }: { code: string; points: number; gpsRequired: boolean; venueName: string }) {
+  const { t, error: errorText, dateTime } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -38,15 +39,15 @@ export function CheckInPanel({ code, points, gpsRequired, venueName }: { code: s
         lng = pos.coords.longitude;
       } catch {
         setBusy(false);
-        setError("Location is required to check in at this venue. Allow location access and try again.");
+        setError(t("checkin.locationRequired"));
         return;
       }
     }
     const { data, error: rpcError } = await createClient().rpc("perform_check_in", { p_code: code, p_lat: lat, p_lng: lng });
     setBusy(false);
     const res = data as Result | null;
-    if (rpcError || !res) return setError(errorMessage(null));
-    if (!res.ok) return setError(errorMessage(res.code));
+    if (rpcError || !res) return setError(errorText(null));
+    if (!res.ok) return setError(errorText(res.code));
     try { navigator.vibrate?.([40, 60, 80]); } catch { /* ignore */ }
     setResult(res);
   }
@@ -61,17 +62,17 @@ export function CheckInPanel({ code, points, gpsRequired, venueName }: { code: s
             <div className="grid size-24 place-items-center rounded-full bg-accent text-accent-ink animate-pop">
               <Check className="size-12" strokeWidth={3} />
             </div>
-            <h1 className="mt-8 font-display text-4xl font-black uppercase leading-none animate-rise">Check-in<br />complete</h1>
+            <h1 className="mt-8 font-display text-4xl font-black uppercase leading-none animate-rise">{t("checkin.complete1")}<br />{t("checkin.complete2")}</h1>
             <p className="mt-4 text-lg text-muted animate-rise">
-              You&apos;ve earned <span className="font-display font-black text-accent">{result.points_earned} points</span>.
+              {t("checkin.earnedPrefix")} <span className="font-display font-black text-accent">{t("checkin.points", { n: result.points_earned })}</span>.
             </p>
           </div>
 
           <Card className="relative mt-8 divide-y divide-line">
-            <Row label="Venue" value={result.venue_name} />
-            <Row label="Date & time" value={formatDateTime(result.created_at)} />
-            <Row label="Points earned" value={`+${result.points_earned}`} accent />
-            <Row label="Reward unlocked" value={result.rewards.length ? result.rewards.map((r) => r.title).join(", ") : "—"} />
+            <Row label={t("checkin.venue")} value={result.venue_name} />
+            <Row label={t("checkin.dateTime")} value={dateTime(result.created_at)} />
+            <Row label={t("checkin.pointsEarned")} value={`+${result.points_earned}`} accent />
+            <Row label={t("checkin.rewardUnlocked")} value={result.rewards.length ? result.rewards.map((r) => r.title).join(", ") : "—"} />
           </Card>
 
           {unlocked.map((r) => (
@@ -79,7 +80,7 @@ export function CheckInPanel({ code, points, gpsRequired, venueName }: { code: s
               <div className="flex items-center gap-3">
                 <Gift className="size-8 text-accent" />
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-accent">New reward unlocked</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-accent">{t("checkin.newReward")}</p>
                   <p className="font-display text-xl font-black uppercase">{r.title}</p>
                 </div>
               </div>
@@ -87,8 +88,8 @@ export function CheckInPanel({ code, points, gpsRequired, venueName }: { code: s
           ))}
 
           <div className="mt-auto space-y-3 pt-8">
-            <ButtonLink href={unlocked.length === 1 ? `/rewards/${unlocked[0].user_reward_id}` : "/rewards"} size="lg" className="w-full">View rewards</ButtonLink>
-            <ButtonLink href="/home" size="lg" variant="secondary" className="w-full">Back to home</ButtonLink>
+            <ButtonLink href={unlocked.length === 1 ? `/rewards/${unlocked[0].user_reward_id}` : "/rewards"} size="lg" className="w-full">{t("checkin.viewRewards")}</ButtonLink>
+            <ButtonLink href="/home" size="lg" variant="secondary" className="w-full">{t("common.backHome")}</ButtonLink>
           </div>
         </div>
       </div>
@@ -97,17 +98,17 @@ export function CheckInPanel({ code, points, gpsRequired, venueName }: { code: s
 
   return (
     <Card className="p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-muted">Check in at</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-muted">{t("checkin.checkInAt")}</p>
       <p className="font-display text-xl font-black uppercase">{venueName}</p>
       <p className="mt-1 text-sm text-muted">
-        Earn <span className="font-bold text-accent">{points} points</span> for this visit.
+        {t("checkin.earnPrefix")} <span className="font-bold text-accent">{t("checkin.points", { n: points })}</span> {t("checkin.earnSuffix")}
       </p>
       {gpsRequired && (
-        <p className="mt-3 flex items-center gap-2 text-xs text-muted"><MapPin className="size-4 text-accent" />We&apos;ll check that you&apos;re at the venue.</p>
+        <p className="mt-3 flex items-center gap-2 text-xs text-muted"><MapPin className="size-4 text-accent" />{t("checkin.gpsNote")}</p>
       )}
       {error && <div className="mt-4"><Alert>{error}</Alert></div>}
       <Button size="lg" className="mt-5 w-full" onClick={confirm} disabled={busy}>
-        {busy ? <Spinner /> : "Confirm check-in"}
+        {busy ? <Spinner /> : t("checkin.confirm")}
       </Button>
     </Card>
   );

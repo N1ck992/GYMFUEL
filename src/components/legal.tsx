@@ -1,12 +1,23 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { getI18n } from "@/i18n/server";
+import type { MessageKey } from "@/i18n/translate";
 
-export function LegalPage({ title, sections }: { title: string; sections: { h: string; p: string }[] }) {
+export async function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
+  const { t } = await getI18n();
+  const sections = [1, 2, 3, 4, 5].map((n) => ({
+    h: t(`legal.${kind}.h${n}` as MessageKey),
+    p: t(`legal.${kind}.p${n}` as MessageKey),
+  }));
   return (
     <main className="mx-auto max-w-2xl px-5 py-10">
-      <Link href="/"><Logo size="sm" /></Link>
-      <h1 className="mt-10 font-display text-4xl font-black uppercase">{title}</h1>
-      <p className="mt-2 text-sm text-muted">Template text — have it reviewed by your legal counsel before launch.</p>
+      <div className="flex items-center justify-between">
+        <Link href="/"><Logo size="sm" /></Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-10 font-display text-4xl font-black uppercase">{t(kind === "terms" ? "legal.terms" : "legal.privacy")}</h1>
+      <p className="mt-2 text-sm text-muted">{t("legal.template")}</p>
       <div className="mt-8 space-y-6">
         {sections.map((s) => (
           <section key={s.h}>

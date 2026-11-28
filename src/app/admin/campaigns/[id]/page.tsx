@@ -4,12 +4,16 @@ import { CampaignForm } from "@/components/admin/campaign-form";
 import { Card } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import type { Campaign } from "@/lib/types";
+import { getI18n } from "@/i18n/server";
 
-export const metadata = { title: "Campaign" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t("admin.colCampaign") };
+}
 
 export default async function AdminCampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase } = await requireRole(["super_admin"], `/admin/campaigns/${id}`);
+  const { t } = await getI18n();
   const isNew = id === "new";
   const [{ data: campaign }, { data: venues }, { data: links }] = await Promise.all([
     isNew ? Promise.resolve({ data: null }) : supabase.from("campaigns").select("*").eq("id", id).maybeSingle(),
@@ -19,7 +23,7 @@ export default async function AdminCampaignPage({ params }: { params: Promise<{ 
   if (!isNew && !campaign) notFound();
   return (
     <>
-      <AdminHeader title={campaign ? (campaign as Campaign).name : "New campaign"} />
+      <AdminHeader title={campaign ? (campaign as Campaign).name : t("admin.newCampaign")} />
       <Card className="p-6">
         <CampaignForm campaign={(campaign as Campaign) ?? undefined} venues={venues ?? []} selected={(links ?? []).map((l) => l.venue_id as string)} />
       </Card>

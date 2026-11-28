@@ -5,9 +5,11 @@ import { BarChart } from "@/components/bar-chart";
 import { Badge, Card, SectionTitle, Stat } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { seriesFor, type Overview } from "@/lib/admin-stats";
-import { formatNumber } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 
-export const metadata = { title: "Analytics" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t("adminNav.analytics") };
+}
 export const dynamic = "force-dynamic";
 
 const RANGES = [7, 30, 90] as const;
@@ -16,6 +18,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const { days: raw } = await searchParams;
   const days = RANGES.includes(Number(raw) as 7) ? Number(raw) : 30;
   const { supabase } = await requireRole(["super_admin"], "/admin/analytics");
+  const i18n = await getI18n();
+  const { t, number } = i18n;
   const { data } = await supabase.rpc("admin_overview", { p_days: days });
   const o = data as Overview;
   const returningRate = o.unique_visitors ? Math.round((o.returning_visitors / o.unique_visitors) * 100) : 0;
@@ -23,43 +27,43 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <AdminHeader
-        title="Analytics"
-        subtitle={`Last ${days} days · live data`}
+        title={t("adminNav.analytics")}
+        subtitle={t("admin.lastNDays", { n: days })}
         action={
-          <div className="flex rounded-xl border border-line bg-card p-1" role="group" aria-label="Date range">
+          <div className="flex rounded-xl border border-line bg-card p-1" role="group" aria-label={t("admin.dateRange")}>
             {RANGES.map((r) => (
               <Link key={r} href={`/admin/analytics?days=${r}`} aria-current={r === days ? "true" : undefined}
                 className={clsx("rounded-lg px-4 py-2 text-xs font-bold uppercase", r === days ? "bg-accent text-accent-ink" : "text-muted")}>
-                {r}d
+                {t("admin.daysShort", { n: r })}
               </Link>
             ))}
           </div>
         }
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Stat label="Registrations" value={formatNumber(o.new_users)} />
-        <Stat label="Active users" value={formatNumber(o.active_users)} />
-        <Stat label="Check-ins" value={formatNumber(o.period_checkins)} />
-        <Stat label="Unique visitors" value={formatNumber(o.unique_visitors)} />
-        <Stat label="Returning visitors" value={formatNumber(o.returning_visitors)} hint={`${returningRate}% of visitors`} />
-        <Stat label="Rewards unlocked" value={formatNumber(o.period_unlocked)} />
-        <Stat label="Rewards redeemed" value={formatNumber(o.period_redeemed)} />
-        <Stat label="Redemption rate" value={`${o.redemption_rate}%`} accent />
+        <Stat label={t("admin.registrations")} value={number(o.new_users)} />
+        <Stat label={t("admin.activeUsers")} value={number(o.active_users)} />
+        <Stat label={t("adminNav.checkins")} value={number(o.period_checkins)} />
+        <Stat label={t("admin.uniqueVisitors")} value={number(o.unique_visitors)} />
+        <Stat label={t("admin.returningVisitors")} value={number(o.returning_visitors)} hint={t("admin.ofVisitors", { n: returningRate })} />
+        <Stat label={t("admin.rewardsUnlocked")} value={number(o.period_unlocked)} />
+        <Stat label={t("admin.rewardsRedeemed")} value={number(o.period_redeemed)} />
+        <Stat label={t("admin.redemptionRate")} value={`${o.redemption_rate}%`} accent />
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-3">
-        {([["Registrations", "registrations"], ["Check-ins", "checkins"], ["Redemptions", "redemptions"]] as const).map(([t, k]) => (
-          <Card key={k} className="p-5"><SectionTitle>{t} per day</SectionTitle><BarChart ariaLabel={`${t} per day`} data={seriesFor(o, k)} /></Card>
+        {([["admin.chartRegistrations", "registrations"], ["admin.chartCheckins", "checkins"], ["admin.chartRedemptions", "redemptions"]] as const).map(([k, key]) => (
+          <Card key={key} className="p-5"><SectionTitle>{t(k)}</SectionTitle><BarChart ariaLabel={t(k)} data={seriesFor(o, key, i18n)} /></Card>
         ))}
       </div>
 
       <section className="mt-8">
-        <SectionTitle>Venue performance</SectionTitle>
-        <Table head={["Venue", "Status", "Check-ins", "Unique customers", "Redemptions"]} empty={!o.top_venues.length}>
+        <SectionTitle>{t("admin.venuePerformance")}</SectionTitle>
+        <Table head={[t("admin.colVenue"), t("admin.colStatus"), t("adminNav.checkins"), t("admin.uniqueCustomers"), t("adminNav.redemptions")]} empty={!o.top_venues.length}>
           {o.top_venues.map((v) => (
             <tr key={v.id}>
               <Td><Link href={`/admin/venues/${v.id}`} className="font-semibold hover:text-accent">{v.name}</Link></Td>
-              <Td><Badge tone={v.status === "active" ? "success" : "error"}>{v.status}</Badge></Td>
+              <Td><Badge tone={v.status === "active" ? "success" : "error"}>{v.status === "active" ? t("common.active") : t("common.disabled")}</Badge></Td>
               <Td className="tabular-nums">{v.checkins}</Td><Td className="tabular-nums">{v.customers}</Td><Td className="tabular-nums">{v.redemptions}</Td>
             </tr>
           ))}
@@ -67,12 +71,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       </section>
 
       <section className="mt-8">
-        <SectionTitle>Campaign performance (all time)</SectionTitle>
-        <Table head={["Campaign", "Status", "Participants", "Redeemed", "Conversion", "Capacity"]} empty={!o.campaigns.length}>
+        <SectionTitle>{t("admin.campaignPerformance")}</SectionTitle>
+        <Table head={[t("admin.colCampaign"), t("admin.colStatus"), t("admin.participants"), t("admin.colRedeemed"), t("admin.conversion"), t("admin.capacity")]} empty={!o.campaigns.length}>
           {o.campaigns.map((c) => (
             <tr key={c.id}>
               <Td><Link href={`/admin/campaigns/${c.id}`} className="font-semibold hover:text-accent">{c.name}</Link></Td>
-              <Td><Badge tone={c.is_active ? "success" : "muted"}>{c.is_active ? "Active" : "Inactive"}</Badge></Td>
+              <Td><Badge tone={c.is_active ? "success" : "muted"}>{c.is_active ? t("common.active") : t("common.inactive")}</Badge></Td>
               <Td className="tabular-nums">{c.participants}</Td>
               <Td className="tabular-nums">{c.redeemed}</Td>
               <Td className="tabular-nums">{c.participants ? Math.round((c.redeemed / c.participants) * 100) : 0}%</Td>

@@ -1,6 +1,9 @@
+"use client";
 import { Gift, Lock, Percent, Sparkles, Zap, FlaskConical } from "lucide-react";
 import { clsx } from "clsx";
 import type { RewardType } from "@/lib/types";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/translate";
 
 export type RewardDisplayStatus = "AVAILABLE" | "LOCKED" | "READY TO REDEEM" | "REDEEMED" | "EXPIRED";
 
@@ -10,6 +13,14 @@ const ICONS: Record<RewardType, typeof Gift> = {
   bonus_points: Zap,
   special_offer: Sparkles,
   sample: FlaskConical,
+};
+
+const STATUS_LABEL: Record<RewardDisplayStatus, MessageKey> = {
+  AVAILABLE: "rstatus.available",
+  "READY TO REDEEM": "rstatus.ready",
+  LOCKED: "rstatus.locked",
+  REDEEMED: "rstatus.redeemed",
+  EXPIRED: "rstatus.expired",
 };
 
 const STATUS_STYLE: Record<RewardDisplayStatus, string> = {
@@ -26,6 +37,7 @@ export function RewardCard({
   title: string; description?: string; type: RewardType; status: RewardDisplayStatus;
   meta?: React.ReactNode; imageUrl?: string | null; footer?: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const Icon = status === "LOCKED" ? Lock : ICONS[type] ?? Gift;
   const live = status === "READY TO REDEEM" || status === "AVAILABLE";
   return (
@@ -45,7 +57,7 @@ export function RewardCard({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <span className={clsx("inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider", STATUS_STYLE[status])}>{status}</span>
+          <span className={clsx("inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider", STATUS_STYLE[status])}>{t(STATUS_LABEL[status])}</span>
           <p className="mt-2 font-display text-lg font-black uppercase leading-tight">{title}</p>
           {description && <p className="mt-1 line-clamp-2 text-sm text-muted">{description}</p>}
           {meta && <div className="mt-2 text-xs text-muted">{meta}</div>}

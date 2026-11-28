@@ -6,13 +6,16 @@ import { RewardCard } from "@/components/customer/reward-card";
 import { ButtonLink, Card, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getVenuesWithPromos } from "@/lib/data";
-import { CATEGORY_LABELS, formatDate } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 
-export const metadata = { title: "Venue" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t("venue.metaTitle") };
+}
 
 export default async function VenuePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase } = await requireUser(`/venues/${id}`);
+  const { t, category, date } = await getI18n();
   const { venues, campaigns, rewards } = await getVenuesWithPromos(supabase);
   const venue = venues.find((v) => v.id === id);
   if (!venue) notFound();
@@ -30,14 +33,14 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-6">
-      <Link href="/discover" className="inline-flex items-center gap-2 text-sm font-semibold text-muted"><ArrowLeft className="size-4" /> Discover</Link>
+      <Link href="/discover" className="inline-flex items-center gap-2 text-sm font-semibold text-muted"><ArrowLeft className="size-4" /> {t("nav.discover")}</Link>
       <div className="-mx-5 overflow-hidden">
-        <VenueCover url={venue.cover_url} category={venue.category} name={venue.name} className="h-56 w-full" />
+        <VenueCover url={venue.cover_url} category={venue.category} name={venue.name} label={category(venue.category)} className="h-56 w-full" />
       </div>
       <div className="-mt-14 flex items-end gap-4">
         <VenueLogo url={venue.logo_url} category={venue.category} className="size-20 ring-4 ring-bg" />
         <div className="min-w-0 pb-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">{CATEGORY_LABELS[venue.category]}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-accent">{category(venue.category)}</p>
           <h1 className="font-display text-3xl font-black uppercase leading-none">{venue.name}</h1>
         </div>
       </div>
@@ -53,14 +56,14 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
 
       {venueCampaigns.length > 0 && (
         <section>
-          <SectionTitle>Campaigns</SectionTitle>
+          <SectionTitle>{t("venue.campaigns")}</SectionTitle>
           <div className="space-y-3">
             {venueCampaigns.map((c) => (
               <div key={c.id} className="relative overflow-hidden rounded-[var(--radius-card)] border border-accent/30 bg-[#11150c] p-5">
                 <div aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-accent/15 blur-2xl" />
                 <p className="relative font-display text-2xl font-black uppercase leading-none">{c.name}</p>
                 <p className="relative mt-2 text-sm text-text/75">{c.description}</p>
-                {c.ends_at && <p className="relative mt-3 text-xs font-bold uppercase tracking-wider text-warning">Ends {formatDate(c.ends_at)}</p>}
+                {c.ends_at && <p className="relative mt-3 text-xs font-bold uppercase tracking-wider text-warning">{t("rewards.ends", { date: date(c.ends_at) })}</p>}
               </div>
             ))}
           </div>
@@ -68,32 +71,32 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
       )}
 
       <section>
-        <SectionTitle>Rewards</SectionTitle>
+        <SectionTitle>{t("nav.rewards")}</SectionTitle>
         {venueRewards.length ? (
           <div className="space-y-3">
             {venueRewards.map((r) => (
               <RewardCard key={r.id} title={r.title} description={r.description} type={r.reward_type} imageUrl={r.image_url}
                 status={r.unlock_method === "points" ? "AVAILABLE" : "LOCKED"}
-                meta={r.unlock_method === "points" ? `${r.points_cost} points` : r.eligibility_note || "Unlock with a check-in"} />
+                meta={r.unlock_method === "points" ? t("venue.costPoints", { n: r.points_cost }) : r.eligibility_note || t("venue.unlockCheckin")} />
             ))}
           </div>
         ) : (
-          <Card className="flex items-center gap-3 p-4 text-sm text-muted"><Gift className="size-5" />No rewards right now — you still earn points here.</Card>
+          <Card className="flex items-center gap-3 p-4 text-sm text-muted"><Gift className="size-5" />{t("venue.noRewards")}</Card>
         )}
       </section>
 
       <section>
-        <SectionTitle>How to check in</SectionTitle>
+        <SectionTitle>{t("venue.howTo")}</SectionTitle>
         <Card className="p-5">
           <ol className="space-y-3 text-sm">
-            <li><span className="mr-2 font-display font-black text-accent">01</span>Find the GYMFUEL CLUB QR code at the entrance or counter.</li>
-            <li><span className="mr-2 font-display font-black text-accent">02</span>Tap Scan and point your camera at it.</li>
-            <li><span className="mr-2 font-display font-black text-accent">03</span>Confirm your visit and earn <b>{points} points</b>.</li>
+            <li><span className="mr-2 font-display font-black text-accent">01</span>{t("venue.step1")}</li>
+            <li><span className="mr-2 font-display font-black text-accent">02</span>{t("venue.step2")}</li>
+            <li><span className="mr-2 font-display font-black text-accent">03</span>{t("venue.step3", { n: points })}</li>
           </ol>
           <p className="mt-4 text-xs text-muted">
-            {settings?.checkin_rule === "calendar_day" ? "One check-in per venue per day." : `One check-in per venue every ${settings?.checkin_cooldown_hours ?? 24} hours.`}
+            {settings?.checkin_rule === "calendar_day" ? t("venue.rulePerDay") : t("venue.rulePerHours", { n: settings?.checkin_cooldown_hours ?? 24 })}
           </p>
-          <ButtonLink href="/scan" size="lg" className="mt-5 w-full"><ScanLine className="size-5" /> Scan QR code</ButtonLink>
+          <ButtonLink href="/scan" size="lg" className="mt-5 w-full"><ScanLine className="size-5" /> {t("home.scan")}</ButtonLink>
         </Card>
       </section>
     </div>

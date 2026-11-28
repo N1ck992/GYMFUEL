@@ -6,7 +6,8 @@ import { Bell, CheckCheck, Gift, MapPin, Megaphone, Star, Timer, UserPlus, Zap }
 import { clsx } from "clsx";
 import { Button, EmptyState } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
-import { formatDateTime } from "@/lib/format";
+import { useI18n } from "@/i18n/client";
+import { translateNotification } from "@/i18n/content";
 
 type N = { id: string; kind: string; title: string; body: string; link: string | null; is_read: boolean; created_at: string };
 
@@ -17,6 +18,7 @@ const ICONS: Record<string, typeof Bell> = {
 
 export function NotificationList({ items }: { items: N[] }) {
   const router = useRouter();
+  const { t, dateTime } = useI18n();
   const [list, setList] = useState(items);
   const supabase = createClient();
   const unread = list.filter((n) => !n.is_read);
@@ -28,27 +30,28 @@ export function NotificationList({ items }: { items: N[] }) {
     router.refresh();
   }
 
-  if (!list.length) return <EmptyState icon={<Bell className="size-7" />} title="All quiet" body="Check-ins, rewards and new offers will show up here." />;
+  if (!list.length) return <EmptyState icon={<Bell className="size-7" />} title={t("notif.emptyTitle")} body={t("notif.emptyBody")} />;
 
   return (
     <div>
       {unread.length > 0 && (
         <Button variant="secondary" size="sm" className="mb-4" onClick={() => markRead(unread.map((n) => n.id))}>
-          <CheckCheck className="size-4" /> Mark all as read
+          <CheckCheck className="size-4" /> {t("notif.markAll")}
         </Button>
       )}
       <ul className="space-y-2">
         {list.map((n) => {
           const Icon = ICONS[n.kind] ?? Bell;
+          const text = translateNotification(t, n);
           const content = (
             <div className={clsx("flex gap-3 rounded-2xl border p-4 transition", n.is_read ? "border-line bg-card/60" : "border-accent/30 bg-card")}>
               <div className={clsx("grid size-10 shrink-0 place-items-center rounded-xl", n.is_read ? "bg-card-2 text-muted" : "bg-accent/12 text-accent")}><Icon className="size-5" /></div>
               <div className="min-w-0 flex-1">
-                <p className={clsx("text-sm", n.is_read ? "font-medium" : "font-bold")}>{n.title}</p>
-                {n.body && <p className="mt-0.5 text-sm text-muted">{n.body}</p>}
-                <p className="mt-1 text-[11px] uppercase tracking-wider text-muted">{formatDateTime(n.created_at)}</p>
+                <p className={clsx("text-sm", n.is_read ? "font-medium" : "font-bold")}>{text.title}</p>
+                {text.body && <p className="mt-0.5 text-sm text-muted">{text.body}</p>}
+                <p className="mt-1 text-[11px] uppercase tracking-wider text-muted">{dateTime(n.created_at)}</p>
               </div>
-              {!n.is_read && <span className="mt-1 size-2 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+              {!n.is_read && <span className="mt-1 size-2 shrink-0 rounded-full bg-accent" aria-label={t("notif.unread")} />}
             </div>
           );
           return (

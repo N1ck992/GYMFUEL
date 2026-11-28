@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui";
 
 export function PageSkeleton({ wide }: { wide?: boolean }) {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading">
+    <div className="space-y-4" aria-busy="true">
       <Skeleton className="h-9 w-2/3" />
       <Skeleton className="h-4 w-1/2" />
       <div className={wide ? "grid grid-cols-2 gap-3 md:grid-cols-4" : "grid grid-cols-2 gap-3"}>

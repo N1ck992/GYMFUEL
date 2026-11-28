@@ -4,11 +4,15 @@ import { requireUser } from "@/lib/auth";
 import { getLevels, getVenuesWithPromos } from "@/lib/data";
 import { nowMs } from "@/lib/format";
 import type { Reward } from "@/lib/types";
+import { getI18n } from "@/i18n/server";
 
-export const metadata = { title: "Rewards" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t("nav.rewards") };
+}
 
 export default async function RewardsPage() {
   const { supabase, profile } = await requireUser("/rewards");
+  const { t } = await getI18n();
   const [{ data: owned }, { venues, campaigns, rewards }, levels] = await Promise.all([
     supabase
       .from("user_rewards")
@@ -27,11 +31,11 @@ export default async function RewardsPage() {
       const expired = o.status === "expired" || o.status === "revoked" || (o.status === "available" && new Date(o.expires_at).getTime() <= now);
       return {
         id: o.id,
-        title: r?.title ?? "Reward",
+        title: r?.title ?? t("rewards.fallbackTitle"),
         description: r?.description ?? "",
         type: r?.reward_type ?? "free_product",
         imageUrl: r?.image_url ?? null,
-        venueName: (o.venue as unknown as { name: string } | null)?.name ?? "Any partner venue",
+        venueName: (o.venue as unknown as { name: string } | null)?.name ?? t("rewards.anyVenue"),
         expiresAt: o.expires_at,
         redeemedAt: o.redeemed_at,
         status: o.status === "redeemed" ? "REDEEMED" : expired ? "EXPIRED" : "READY TO REDEEM",
@@ -53,9 +57,9 @@ export default async function RewardsPage() {
           id: r.id, title: r.title, description: r.description, type: r.reward_type, imageUrl: r.image_url,
           pointsCost: r.points_cost, claimable: levelOk && affordable,
           status: levelOk && affordable ? "AVAILABLE" : "LOCKED",
-          hint: !levelOk ? `${levelName(r.min_level).toUpperCase()} level required`
-            : !affordable ? `${r.points_cost - profile.points_balance} more points needed`
-            : r.venue_id ? `Redeem at ${venueName(r.venue_id) ?? "partner venue"}` : "Redeem at any partner venue",
+          hint: !levelOk ? t("rewards.levelRequired", { level: levelName(r.min_level).toUpperCase() })
+            : !affordable ? t("rewards.morePoints", { n: r.points_cost - profile.points_balance })
+            : r.venue_id ? t("rewards.redeemAt", { venue: venueName(r.venue_id) ?? t("rewards.partnerVenue") }) : t("rewards.redeemAny"),
           expiresInfo: r.ends_at,
         } satisfies CatalogItem;
       }
@@ -66,14 +70,14 @@ export default async function RewardsPage() {
       return {
         id: r.id, title: r.title, description: r.description, type: r.reward_type, imageUrl: r.image_url,
         pointsCost: 0, claimable: false, status: "LOCKED",
-        hint: r.eligibility_note || (where ? `Check in at ${where}` : "Check in at a partner venue"),
+        hint: r.eligibility_note || (where ? t("rewards.checkInAt", { venue: where }) : t("rewards.checkInAny")),
         expiresInfo: campaign?.ends_at ?? r.ends_at,
       } satisfies CatalogItem;
     });
 
   return (
     <>
-      <PageTitle eyebrow={`${profile.points_balance} points`} title="Rewards" subtitle="Unlock, redeem, repeat." />
+      <PageTitle eyebrow={t("rewards.pointsEyebrow", { n: profile.points_balance })} title={t("nav.rewards")} subtitle={t("rewards.subtitle")} />
       <RewardsTabs owned={ownedItems} catalog={catalog} />
     </>
   );

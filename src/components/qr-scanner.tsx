@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { CameraOff, Flashlight, FlashlightOff, Keyboard, RefreshCw } from "lucide-react";
 import { Button, Input } from "@/components/ui";
+import { useI18n } from "@/i18n/client";
 
 type ScannerState = "starting" | "scanning" | "denied" | "unavailable" | "paused";
 
@@ -19,9 +20,9 @@ type Html5QrcodeInstance = {
  */
 export function QrScanner({
   onResult,
-  hint = "Point your camera at the QR code",
-  manualLabel = "Enter code manually",
-  manualPlaceholder = "8-character code",
+  hint,
+  manualLabel,
+  manualPlaceholder,
   paused = false,
 }: {
   onResult: (text: string) => void;
@@ -30,6 +31,7 @@ export function QrScanner({
   manualPlaceholder?: string;
   paused?: boolean;
 }) {
+  const { t } = useI18n();
   const regionId = `qr-region-${useId().replace(/:/g, "")}`;
   const scannerRef = useRef<Html5QrcodeInstance | null>(null);
   const handled = useRef(false);
@@ -152,22 +154,20 @@ export function QrScanner({
         )}
 
         {state === "starting" && (
-          <div className="absolute inset-0 grid place-items-center text-sm text-muted">Starting camera…</div>
+          <div className="absolute inset-0 grid place-items-center text-sm text-muted">{t("scanner.starting")}</div>
         )}
 
         {failed && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
             <CameraOff className="size-10 text-muted" />
             <p className="font-display text-lg font-black uppercase">
-              {state === "denied" ? "Camera access blocked" : "Camera unavailable"}
+              {state === "denied" ? t("scanner.blocked") : t("scanner.unavailable")}
             </p>
             <p className="text-sm text-muted">
-              {state === "denied"
-                ? "Allow camera access for this site in your browser settings, then try again."
-                : "We couldn't start the camera. You can enter the code manually instead."}
+              {state === "denied" ? t("scanner.blockedBody") : t("scanner.unavailableBody")}
             </p>
             <Button variant="secondary" size="sm" onClick={() => { setState("starting"); setAttempt((a) => a + 1); }}>
-              <RefreshCw className="size-4" /> Try again
+              <RefreshCw className="size-4" /> {t("common.tryAgain")}
             </Button>
           </div>
         )}
@@ -176,7 +176,7 @@ export function QrScanner({
           <button
             onClick={toggleTorch}
             className="absolute bottom-4 right-4 grid size-12 place-items-center rounded-full bg-black/60 text-white backdrop-blur"
-            aria-label={torchOn ? "Turn flashlight off" : "Turn flashlight on"}
+            aria-label={torchOn ? t("scanner.torchOff") : t("scanner.torchOn")}
             aria-pressed={torchOn}
           >
             {torchOn ? <FlashlightOff className="size-5" /> : <Flashlight className="size-5" />}
@@ -184,7 +184,7 @@ export function QrScanner({
         )}
       </div>
 
-      <p className="mt-4 text-center text-sm text-muted">{hint}</p>
+      <p className="mt-4 text-center text-sm text-muted">{hint ?? t("scanner.hint")}</p>
 
       <div className="mt-5">
         {manual ? (
@@ -198,18 +198,18 @@ export function QrScanner({
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder={manualPlaceholder}
+              placeholder={manualPlaceholder ?? t("scanner.codePlaceholder")}
               autoCapitalize="characters"
               autoComplete="off"
               className="font-mono uppercase tracking-widest"
-              aria-label={manualLabel}
+              aria-label={manualLabel ?? t("scanner.manual")}
               autoFocus
             />
-            <Button type="submit" className="shrink-0">Go</Button>
+            <Button type="submit" className="shrink-0">{t("common.go")}</Button>
           </form>
         ) : (
           <Button variant="secondary" className="w-full" onClick={() => setManual(true)}>
-            <Keyboard className="size-4" /> {manualLabel}
+            <Keyboard className="size-4" /> {manualLabel ?? t("scanner.manual")}
           </Button>
         )}
       </div>

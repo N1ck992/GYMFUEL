@@ -1,3 +1,5 @@
+import type { I18n } from "@/i18n/translate";
+
 export type Overview = {
   ok: boolean;
   total_users: number; active_users: number; new_users: number;
@@ -12,12 +14,12 @@ export type Overview = {
   campaigns: { id: string; name: string; is_active: boolean; participants: number; redeemed: number; max_participants: number | null }[];
 };
 
-export function seriesFor(o: Overview, key: "registrations" | "checkins" | "redemptions") {
+export function seriesFor(o: Overview, key: "registrations" | "checkins" | "redemptions", i18n: Pick<I18n, "date">) {
   return (o.series ?? []).map((d) => {
-    const date = new Date(d.day);
+    const iso = `${d.day}T12:00:00Z`;
     return {
-      label: `${date.getUTCDate()}`,
-      tip: date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }),
+      label: `${new Date(iso).getUTCDate()}`,
+      tip: i18n.date(iso, { year: false }),
       value: d[key],
     };
   });
