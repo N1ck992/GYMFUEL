@@ -1,0 +1,28 @@
+import { ActivityTabs } from "@/components/customer/activity-tabs";
+import { PageTitle } from "@/components/ui";
+import { requireUser } from "@/lib/auth";
+
+export const metadata = { title: "Activity" };
+
+export default async function ActivityPage() {
+  const { supabase, profile } = await requireUser("/activity");
+  const [{ data: visits }, { data: ledger }] = await Promise.all([
+    supabase.from("check_ins").select("id, created_at, points_earned, venue:venues(id, name, category)")
+      .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("points_transactions").select("id, amount, tx_type, description, created_at")
+      .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(200),
+  ]);
+  return (
+    <>
+      <PageTitle eyebrow={`${profile.lifetime_points} lifetime points`} title="My activity" />
+      <ActivityTabs
+        visits={(visits ?? []).map((v) => ({
+          id: v.id, created_at: v.created_at, points: v.points_earned,
+          venue: (v.venue as unknown as { id: string; name: string } | null)?.name ?? "Venue",
+          venueId: (v.venue as unknown as { id: string } | null)?.id,
+        }))}
+        ledger={ledger ?? []}
+      />
+    </>
+  );
+}

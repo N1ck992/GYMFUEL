@@ -1,0 +1,96 @@
+# GYMFUEL CLUB
+
+**Train. Scan. Reward.** A mobile-first fitness rewards platform (PWA). Members scan a QR code at partner gyms, fitness clubs and fitness bars, check in, earn points and unlock rewards such as a free protein shake. Venue staff scan the member's reward QR from a dedicated venue app to redeem it. A super admin manages venues, campaigns, rewards, staff, analytics and fraud signals.
+
+| App | Path | Who |
+| --- | --- | --- |
+| Customer app | `/home`, `/scan`, `/discover`, `/rewards`, `/activity`, `/profile` | Members |
+| Venue app (separate PWA, own manifest) | `/staff`, `/staff/scan`, `/staff/activity`, `/staff/promotions`, `/staff/settings` | Venue staff & managers |
+| Admin dashboard | `/admin/*` | Platform owner (super admin) |
+| Venue check-in landing (target of the printed QR) | `/v/<token>` | Anyone. Login is required to confirm a check-in |
+
+## Stack
+
+- **Next.js 16** (App Router, Server Components, Server Actions), **React 19**, **TypeScript**, **Tailwind CSS 4**
+- **Supabase**: Postgres, Auth (email/password, optional Google and phone OTP), Storage, Row Level Security
+- `html5-qrcode` for camera scanning (rear camera, torch, manual fallback), `qrcode` for QR generation
+- PWA: web manifest(s), service worker, offline page and installable icons
+
+## Architecture & security
+
+All sensitive logic runs **in Postgres as `SECURITY DEFINER` functions**. The frontend only calls them and never computes points, eligibility or redemption itself.
+
+| Function | Purpose |
+| --- | --- |
+| `preview_venue(code)` | Resolve a venue QR or 8-char manual code; venue info, available rewards and check-in eligibility |
+| `perform_check_in(code, lat, lng)` | Validates QR, account status, rate limit, cooldown (24 h rolling or calendar day), daily/weekly limits and optional GPS radius. Records the visit, writes points to the ledger, applies the first-visit bonus, unlocks campaign rewards (stock reserved atomically) and activates referrals. Concurrent scans are serialised per user with an advisory lock |
+| `claim_points_reward(id)` | Spend points on a catalog reward (balance, level, stock and per-user checks) |
+| `issue_reward_qr(user_reward_id)` | Issues a **cryptographically random, short-lived** redemption token (default 15 min) plus an 8-char backup code. The QR contains only `https://<app>/staff/redeem/<token>`, with no personal data |
+| `staff_lookup_reward(token, venue)` | Staff-only validation → `VALID / REDEEMED / EXPIRED / QR_EXPIRED / WRONG_VENUE / INVALID` |
+| `staff_redeem_reward(token, venue)` | One-time redemption. The row is locked with `SELECT … FOR UPDATE` and protected by a `UNIQUE(user_reward_id)` constraint, so parallel scans from several devices cannot double-redeem (tested with 4 concurrent calls: exactly one succeeds) |
+| `admin_*`, `recalculate_levels`, `run_reward_maintenance` | Admin operations with audit logging; hourly expiry and "expires soon" notifications |
+
+Other safeguards:
+
+- **RLS on every table.** Customers see only their own data. Staff see only the venues they are assigned to. The super admin has global access. Venue QR tokens are never publicly listable.
+- **Column-level grants.** Clients can only update `first_name, last_name, phone, avatar_url` on their profile and `is_read` on notifications. Balances, roles and statuses change only through functions.
+- **Append-only points ledger** (`points_transactions`). The cached balance and membership level are updated by trigger and are never written directly.
+- **Rate limiting** (`rate_limit_events`) for check-ins, QR issuing, staff lookups and redemptions.
+- **Fraud signals** (`security_events`): duplicate check-in attempts, invalid QR scans, GPS out of range, rate-limit hits, re-scans of redeemed rewards and double-redemption attempts. Shown in **Admin → Security** together with the audit log.
+- Referral abuse checks: no self-referral, no shared phone or email, one referral per invitee, and the bonus is granted only after the invitee's first *valid* check-in.
+- Unique email (Supabase Auth) and unique phone (DB index plus server-side check). Password reset signs out other sessions. The "Remember me" checkbox controls session-cookie persistence.
+
+### Data model
+
+`profiles, venues, venue_qr_codes, venue_staff, campaigns, campaign_venues, rewards, user_rewards, reward_redemptions, check_ins, points_transactions, membership_levels, referrals, notifications, platform_settings, audit_logs, security_events, rate_limit_events`. See `supabase/migrations/`.
+
+## Run locally
+
+Requirements: Node 20+, Docker (for the local Supabase stack).
+
+```bash
+npm install
+npx supabase start            # starts Postgres/Auth/Storage, applies migrations + seed
+cp .env.example .env.local    # paste the API URL, anon key and service_role key printed by `supabase start`
+node --env-file=.env.local scripts/create-demo-users.mjs
+npm run dev                   # http://localhost:3000
+```
+
+Demo accounts (password `GymFuel2026!`):
+
+| Email | Role |
+| --- | --- |
+| `admin@gymfuel.demo` | Super admin → `/admin` |
+| `bar@gymfuel.demo` | Manager of **FUEL BAR Nizami** → `/staff` |
+| `member@gymfuel.demo` | Customer → `/home` |
+
+The seed creates 4 venues in Baku, the **FREE PROTEIN SHAKE** campaign (first check-in at FUEL BAR, 1 per user, expires 7 days after unlocking, redeemable only at that venue), an **IRON WELCOME** 100-point bonus, and a points catalog (creatine sample, electrolyte drink, 20% discount for Silver+).
+
+To try the full flow on one computer, open `/admin/venues/<id>` and copy the venue's manual code. Then, as a new customer, open `/v/<code>` (or scan the printed QR with a phone), check in, open the reward and show its QR. As the staff account, open `/staff/scan` and scan it or type the backup code.
+
+> Camera access requires HTTPS (or `localhost`). To test on a real phone, deploy, or use a tunnel such as `cloudflared`/`ngrok`.
+
+## Deploy
+
+1. Create a Supabase project. Run `npx supabase link --project-ref <ref>` and then `npx supabase db push`, then run `supabase/seed.sql` once in the SQL editor (or only the settings and levels part for a clean launch).
+2. In Supabase → Authentication → URL configuration, set the **Site URL** to your domain and add `https://<domain>/**` to the redirect URLs.
+3. Optional:
+   - Enable the **pg_cron** extension and re-run the last `do $$ … $$` block of `20261128000002_functions.sql` to schedule hourly reward expiry and expiring-soon notifications.
+   - Enable the Google provider and set `NEXT_PUBLIC_ENABLE_GOOGLE_AUTH=true`.
+   - Configure an SMS provider and set `NEXT_PUBLIC_ENABLE_PHONE_OTP=true`.
+4. Deploy the Next.js app (for example on Vercel) with the variables from `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` is server-only.
+5. Make your account super admin by registering and then running this in the SQL editor:
+   `update profiles set role = 'super_admin' where email = 'you@example.com';`
+
+## Installing as an app
+
+- **Customers:** open the site → Share → *Add to Home Screen* (iOS), or *Install app* (Android/Chrome). It starts at `/home`.
+- **Venue phone:** log in with the staff account, open `/staff` → *Add to Home Screen*. It installs as **GYMFUEL Venue** with its own icon, starts on the venue dashboard and stays scoped to `/staff`.
+
+## Scripts
+
+| Command | |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript) |
+| `npx supabase db reset` | Re-create the local DB from migrations and seed |
