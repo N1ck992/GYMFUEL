@@ -12,11 +12,32 @@ import { normalizePhone, type FormState } from "@/lib/forms";
 import { getI18n } from "@/i18n/server";
 import type { I18n } from "@/i18n/translate";
 
+// Links in auth emails always point at the configured app URL in production
+// (never at a Host header supplied by the request).
 async function origin() {
+  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_APP_URL) return env.appUrl;
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return host ? `${proto}://${host}` : env.appUrl;
+  const host = h.get("host");
+  return host ? `http://${host}` : env.appUrl;
+}
+
+/** Client IP as seen by the hosting edge (Netlify sets x-nf-client-connection-ip). */
+async function clientIp() {
+  const h = await headers();
+  return (h.get("x-nf-client-connection-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim().slice(0, 64);
+}
+
+/** Seconds to wait before the next try (0 = allowed). Fails open only when the service key is missing. */
+async function throttle(fn: "auth_login_check" | "auth_ip_action", args: Record<string, string>) {
+  const admin = createAdminClient();
+  if (!admin) return 0;
+  const { data, error } = await admin.rpc(fn, args);
+  if (error) return 0;
+  return Number(data ?? 0);
+}
+
+function waitMinutes(seconds: number) {
+  return Math.max(1, Math.ceil(seconds / 60));
 }
 
 const passwordSchema = (t: I18n["t"]) =>
@@ -55,6 +76,9 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const d = parsed.data;
+
+  const signupWait = await throttle("auth_ip_action", { p_kind: "signup_ip", p_ip: await clientIp() });
+  if (signupWait > 0) return { error: t("auth.tooManyAttempts", { n: waitMinutes(signupWait) }) };
 
   // Server-side uniqueness check for phone (email uniqueness is enforced by Supabase Auth).
   const admin = createAdminClient();
@@ -106,12 +130,19 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
     ...(remember ? { maxAge: 60 * 60 * 24 * 400 } : {}),
   });
 
+  const ip = await clientIp();
+  const wait = await throttle("auth_login_check", { p_email: email, p_ip: ip });
+  if (wait > 0) return { error: t("auth.tooManyAttempts", { n: waitMinutes(wait) }) };
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+  const service = createAdminClient();
   if (error) {
     if (/confirm/i.test(error.message)) return { error: t("auth.confirmFirst") };
+    await service?.rpc("auth_login_failed", { p_email: email, p_ip: ip });
     return { error: t("auth.wrongCredentials") };
   }
+  await service?.rpc("auth_login_succeeded", { p_email: email });
   const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", data.user.id).single();
   if (profile?.status === "suspended") {
     await supabase.auth.signOut();
@@ -125,6 +156,8 @@ export async function forgotPasswordAction(_: FormState, formData: FormData): Pr
   const { t } = await getI18n();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!z.string().email().safeParse(email).success) return { error: t("v.email") };
+  const resetWait = await throttle("auth_ip_action", { p_kind: "reset_ip", p_ip: await clientIp() });
+  if (resetWait > 0) return { error: t("auth.tooManyAttempts", { n: waitMinutes(resetWait) }) };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${await origin()}/auth/confirm?next=/reset-password`,

@@ -1002,6 +1002,7 @@ export const en = {
   "bonus.homeLink": "Bonuses",
   "bonus.pts": "{n} pts",
   "profile.recentVisits": "Where I've been",
+  "auth.tooManyAttempts": "Too many attempts. Try again in {n} {n:minute|minutes}.",
 };
 
 export type MessageKey = keyof typeof en;

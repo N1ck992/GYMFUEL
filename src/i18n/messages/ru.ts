@@ -980,4 +980,5 @@ export const ru: Messages = {
   "bonus.homeLink": "Бонусы",
   "bonus.pts": "{n} б.",
   "profile.recentVisits": "Где я был",
+  "auth.tooManyAttempts": "Слишком много попыток. Попробуйте через {n} {n:минуту|минуты|минут}.",
 };

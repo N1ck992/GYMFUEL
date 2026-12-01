@@ -980,4 +980,5 @@ export const az: Messages = {
   "bonus.homeLink": "Bonuslar",
   "bonus.pts": "{n} xal",
   "profile.recentVisits": "Getdiyim yerlər",
+  "auth.tooManyAttempts": "Çox cəhd edildi. {n} dəqiqədən sonra yenidən cəhd edin.",
 };

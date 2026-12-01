@@ -45,6 +45,8 @@ Other safeguards:
 - **RLS on every table.** Customers see only their own data. Staff see only the venues they are assigned to. The super admin has global access. Venue QR tokens are never publicly listable.
 - **Column-level grants.** Clients can only update `first_name, last_name, phone, avatar_url` on their profile and `is_read` on notifications. Balances, roles and statuses change only through functions.
 - **Append-only points ledger** (`points_transactions`). The cached balance and membership level are updated by trigger and are never written directly.
+- **Login brute-force protection** (`auth_attempts`): 5 failed logins per email or 20 per IP in 15 min lock further tries for 15 min; sign-ups and reset emails are limited to 5 per IP per hour. Lockouts are logged in Admin → Security.
+- **Least privilege:** anonymous visitors can only call the few functions public pages need; security headers (no framing, strict referrer, camera/geolocation only for this site).
 - **Rate limiting** (`rate_limit_events`) for check-ins, QR issuing, staff lookups and redemptions.
 - **Fraud signals** (`security_events`): duplicate check-in attempts, invalid QR scans, GPS out of range, rate-limit hits, re-scans of redeemed rewards and double-redemption attempts. Shown in **Admin → Security** together with the audit log.
 - Referral abuse checks: no self-referral, no shared phone or email, one referral per invitee, and the bonus is granted only after the invitee's first *valid* check-in.
@@ -83,7 +85,7 @@ To try the full flow on one computer, open `/admin/venues/<id>` and copy the ven
 ## Deploy
 
 1. Create a Supabase project. Easiest: open **SQL Editor → New query**, paste the whole of `supabase/setup.sql` (all migrations + demo data + pg_cron schedule) and click **Run**, once. Alternative with the CLI: `npx supabase link --project-ref <ref>` then `npx supabase db push`, then run `supabase/seed.sql` in the SQL editor.
-   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-006.sql` in order.
+   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-007.sql` in order.
 2. In Supabase → Authentication → URL configuration, set the **Site URL** to your domain and add `https://<domain>/**` to the redirect URLs.
 3. Optional:
    - Enable the **pg_cron** extension and re-run the last `do $$ … $$` block of `20261128000002_functions.sql` to schedule hourly reward expiry and expiring-soon notifications.
