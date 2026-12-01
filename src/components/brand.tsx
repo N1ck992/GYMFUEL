@@ -2,11 +2,15 @@ import { clsx } from "clsx";
 import type { VenueCategory } from "@/lib/types";
 import { Dumbbell, CupSoda, Pill, HeartPulse, Sparkles, Building2, MapPin } from "lucide-react";
 
+/** Brand mark: protein shaker on the accent tile. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={clsx("shrink-0", className)} aria-hidden>
       <rect width="48" height="48" rx="12" fill="#C6FF45" />
-      <path d="M27.5 7 13 27h9.5L19 41l15.5-21H25l2.5-13Z" fill="#0B0D0F" />
+      <rect x="21" y="6.5" width="6" height="4" rx="1.4" fill="#0B0D0F" />
+      <path d="M14.5 12h19l-1.6 5.2h-15.8z" fill="#0B0D0F" />
+      <path d="M16.6 18.6h14.8l-2.1 20.3a2.4 2.4 0 0 1-2.4 2.1h-5.8a2.4 2.4 0 0 1-2.4-2.1z" fill="#0B0D0F" />
+      <path d="M19.4 24.5h4.6M19.8 29h3.8M20.2 33.5h3" stroke="#C6FF45" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }

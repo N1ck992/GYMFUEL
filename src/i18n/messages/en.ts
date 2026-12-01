@@ -974,6 +974,9 @@ export const en = {
   "shop.portionsOf": "{n} of {total} portions left",
   "adminShop.jarPortions": "Portions per jar",
   "adminShop.jarPortionsHint": "Servings in one jar (e.g. 74). Packages with this many portions are sold as \"1 jar\".",
+  "shop.soonTitle": "Online payment is coming soon",
+  "shop.soonBody": "You can already see prices and partner venues. Buying will open as soon as card payments are connected.",
+  "shop.venuesSoon": "Partner venues coming soon",
 };
 
 export type MessageKey = keyof typeof en;

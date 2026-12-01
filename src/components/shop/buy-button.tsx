@@ -11,8 +11,8 @@ type Target =
   | { kind: "credits"; packageId: string; title: string; subtitle: string; price: string };
 
 /** Opens a confirmation sheet and performs the (test) purchase server-side. */
-export function BuyButton({ target, testMode, children, variant = "primary", className }: {
-  target: Target; testMode: boolean; children: React.ReactNode; variant?: "primary" | "secondary"; className?: string;
+export function BuyButton({ target, testMode, children, variant = "primary", className, available = true }: {
+  target: Target; testMode: boolean; children: React.ReactNode; variant?: "primary" | "secondary"; className?: string; available?: boolean;
 }) {
   const { t, error: errorText } = useI18n();
   const router = useRouter();
@@ -45,7 +45,7 @@ export function BuyButton({ target, testMode, children, variant = "primary", cla
 
   return (
     <>
-      <Button variant={variant} className={className} onClick={openSheet}>{children}</Button>
+      <Button variant={variant} className={className} onClick={openSheet} disabled={!available}>{children}</Button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-bg/80 backdrop-blur-sm sm:items-center" role="dialog" aria-modal>
           <div className="w-full max-w-md rounded-t-[1.75rem] border border-line-2 bg-bg-2 p-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] animate-rise sm:rounded-[1.75rem]">

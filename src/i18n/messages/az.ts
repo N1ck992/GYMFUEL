@@ -952,4 +952,7 @@ export const az: Messages = {
   "shop.portionsOf": "{total} porsiyadan {n} qalıb",
   "adminShop.jarPortions": "Bankada porsiya",
   "adminShop.jarPortionsHint": "Bir bankada neçə porsiya var (məsələn, 74). Bu qədər porsiyalı paket «1 banka» kimi satılır.",
+  "shop.soonTitle": "Onlayn ödəniş tezliklə",
+  "shop.soonBody": "Qiymətlərə və məkanlara artıq baxa bilərsiniz. Kartla ödəniş qoşulan kimi alış açılacaq.",
+  "shop.venuesSoon": "Tərəfdaş məkanlar tezliklə",
 };

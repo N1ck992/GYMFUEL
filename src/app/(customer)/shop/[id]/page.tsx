@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                   <p className="font-display text-xl font-black uppercase">{unit}</p>
                   <p className="text-xs text-muted">{sub}{pk.label ? ` · ${pk.label}` : ""}</p>
                 </div>
-                <BuyButton testMode={settings?.test_payments_enabled ?? false}
+                <BuyButton available={settings?.test_payments_enabled ?? false} testMode={settings?.test_payments_enabled ?? false}
                   target={{ kind: "product", packageId: pk.id, title: `${unit} · ${p.name}`, subtitle: sub, price: formatAzn(pk.price_azn) }}>
                   {formatAzn(pk.price_azn)}
                 </BuyButton>
@@ -63,6 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
       <section>
         <SectionTitle>{t("shop.whereToDrink")}</SectionTitle>
+        {where.length === 0 && <p className="rounded-2xl border border-dashed border-line-2 p-4 text-sm text-muted">{t("shop.venuesSoon")}</p>}
         <div className="space-y-2">
           {where.map((v) => (
             <Link key={v.id} href={`/venues/${v.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
