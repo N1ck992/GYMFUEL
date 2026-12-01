@@ -977,6 +977,18 @@ export const en = {
   "shop.soonTitle": "Online payment is coming soon",
   "shop.soonBody": "You can already see prices and partner venues. Buying will open as soon as card payments are connected.",
   "shop.venuesSoon": "Partner venues coming soon",
+  "map.title": "Location on the map",
+  "map.hint": "Tap the map to place the pin, drag it to adjust, or paste a Google Maps link.",
+  "map.noPoint": "No point selected",
+  "map.clear": "Remove",
+  "map.linkPlaceholder": "Google Maps link",
+  "map.useLink": "Find",
+  "map.myLocation": "Use my current location",
+  "map.linkNotRecognised": "Couldn't read coordinates from this link. In Google Maps tap the place → Share → Copy link.",
+  "map.gpsFailed": "Couldn't get your location. Allow location access and try again.",
+  "admin.bonusSection": "Bonus program: check-in QR & points",
+  "admin.optional": "optional",
+  "admin.bonusSectionHint": "Not needed for protein. Members can scan the venue's poster QR to check in and earn bonus points; leave empty to use the platform default.",
 };
 
 export type MessageKey = keyof typeof en;
