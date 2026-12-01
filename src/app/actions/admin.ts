@@ -23,7 +23,8 @@ function issues(error: z.ZodError, t: I18n["t"]) {
   return { fieldErrors: fe, error: t("admin.v.fix") };
 }
 
-const optUrl = z.string().trim().max(1024).transform((v) => v || null).pipe(z.string().url().nullable());
+const optUrl = z.string().trim().max(1024).transform((v) => v || null)
+  .pipe(z.union([z.string().url(), z.string().regex(/^\/[A-Za-z0-9/_.-]+$/)]).nullable());
 const optNum = (schema: z.ZodNumber) =>
   z.string().trim().transform((v) => (v === "" ? null : Number(v))).pipe(schema.nullable());
 // <input type="datetime-local"> values are entered in the platform timezone (Asia/Baku, UTC+4, no DST).

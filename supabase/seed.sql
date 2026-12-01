@@ -79,20 +79,17 @@ on conflict (id) do nothing;
 -- =====================================================================
 -- Commerce demo catalog: protein products, packages, credits, venue menus
 -- =====================================================================
-insert into public.products (id, name, description, available_all_venues, sort_order) values
-  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'Whey Chocolate', '30 g whey isolate shaken with milk or water. 24 g protein.', true, 1),
-  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'Whey Vanilla', '30 g whey isolate, vanilla. 24 g protein.', true, 2),
-  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', 'Vegan Berry', 'Pea & rice protein with berries. 21 g protein.', false, 3)
+insert into public.products (id, name, description, image_url, available_all_venues, sort_order) values
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'Optimum Nutrition Gold Standard 100% Whey',
+   '2.27 kg (5 lb) jar · 24 g protein per serving. Shaken at the bar with water or milk.', '/products/whey-gold.svg', true, 1),
+  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'Dymatize ISO100 Whey Isolate',
+   '2.27 kg (5 lb) jar · 25 g protein per serving, hydrolyzed whey isolate. Shaken at the bar with water or milk.', '/products/isolate-blue.svg', true, 2)
 on conflict (id) do nothing;
-insert into public.product_venues (product_id, venue_id) values
-  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', '11111111-1111-4111-8111-111111111111'),
-  ('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', '33333333-3333-4333-8333-333333333333')
-on conflict do nothing;
 insert into public.product_packages (product_id, portions, price_azn, label, sort_order)
 select p.id, x.portions, x.price, x.label, x.sort
 from public.products p
 cross join (values (1, 6.00, '', 1), (5, 27.00, '-10%', 2), (10, 50.00, '-17%', 3)) as x(portions, price, label, sort)
-where p.id in ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'cccccccc-cccc-4ccc-8ccc-ccccccccccc3')
+where p.id in ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'cccccccc-cccc-4ccc-8ccc-ccccccccccc2')
   and not exists (select 1 from public.product_packages pp where pp.product_id = p.id);
 
 insert into public.credit_packages (credits, bonus_credits, price_azn, label, sort_order)

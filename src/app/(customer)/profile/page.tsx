@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Activity, Bell, ChevronRight, Gift, LayoutDashboard, LogOut, Pencil, UserPlus, Wallet } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, LevelBadge } from "@/components/brand";
-import { Card, SectionTitle } from "@/components/ui";
+import { ButtonLink, Card, SectionTitle } from "@/components/ui";
+import { ProteinShelf } from "@/components/shop/protein-shelf";
 import { requireUser } from "@/lib/auth";
 import { getLevels, levelInfo } from "@/lib/data";
 import { getI18n } from "@/i18n/server";
@@ -21,6 +22,12 @@ export default async function ProfilePage() {
     supabase.from("user_rewards").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("status", "redeemed"),
   ]);
   const lvl = levelInfo(profile, levels);
+  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url)")
+    .eq("user_id", profile.id).gt("portions", 0);
+  const shelf = (balances ?? []).map((b) => {
+    const p = b.product as unknown as { id: string; name: string; image_url: string | null };
+    return { id: p.id, name: p.name, image_url: p.image_url, portions: b.portions };
+  });
 
   const links = [
     { href: "/wallet", label: t("wallet.myWallet"), icon: Wallet },
@@ -54,6 +61,18 @@ export default async function ProfilePage() {
           </Card>
         ))}
       </div>
+
+      <section>
+        <SectionTitle action={<Link href="/shop" className="text-xs font-bold uppercase tracking-wider text-accent">{t("wallet.buyMore")}</Link>}>{t("profile.myProtein")}</SectionTitle>
+        {shelf.length ? (
+          <ProteinShelf items={shelf} />
+        ) : (
+          <Card className="flex items-center justify-between gap-3 p-4 text-sm text-muted">
+            {t("wallet.emptyTitle")}
+            <ButtonLink href="/shop" size="sm">{t("wallet.buyProtein")}</ButtonLink>
+          </Card>
+        )}
+      </section>
 
       <section>
         <SectionTitle>{t("profile.membership")}</SectionTitle>

@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <Link href="/shop" className="inline-flex items-center gap-2 text-sm font-semibold text-muted"><ArrowLeft className="size-4" /> {t("nav.shop")}</Link>
-      <ProductImage url={p.image_url} name={p.name} className="aspect-[4/3] w-full rounded-[var(--radius-card)]" />
+      <ProductImage url={p.image_url} name={p.name} className="aspect-square w-full rounded-[var(--radius-card)]" />
       <div>
         <h1 className="font-display text-4xl font-black uppercase leading-[0.9]">{p.name}</h1>
         {p.description && <p className="mt-3 text-muted">{p.description}</p>}

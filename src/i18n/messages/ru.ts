@@ -941,4 +941,6 @@ export const ru: Messages = {
   "error.VISIT_REQUIRED": "Отзыв можно оставить только после визита в это заведение.",
   "error.INVALID_RATING": "Выберите от 1 до 5 звёзд.",
   "event.invalid_wallet_qr": "Неверный QR клиента",
+  "profile.myProtein": "Мой протеин",
+  "shop.portionsLeftShort": "Осталось {n} {n:порция|порции|порций}",
 };

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Coins, Compass, CupSoda, Gift, QrCode, ScanLine, ShoppingBag, Timer } from "lucide-react";
+import { ArrowRight, Coins, Compass, Gift, QrCode, ScanLine, ShoppingBag, Timer } from "lucide-react";
 import { LevelBadge } from "@/components/brand";
 import { NearbyVenues } from "@/components/customer/venue-list";
+import { ProteinShelf } from "@/components/shop/protein-shelf";
 import { EmptyState, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getLevels, getVenuesWithPromos, levelInfo } from "@/lib/data";
@@ -23,9 +24,9 @@ export default async function HomePage() {
       .eq("user_id", profile.id).eq("status", "available").gt("expires_at", nowIso),
     supabase.from("user_rewards").select("id, reward_id, status, expires_at").eq("user_id", profile.id),
   ]);
-  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name)")
+  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url)")
     .eq("user_id", profile.id).gt("portions", 0);
-  const wallet = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string } }));
+  const wallet = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null } }));
   const totalPortions = wallet.reduce((sum, w) => sum + w.portions, 0);
   const lvl = levelInfo(profile, levels);
 
@@ -63,12 +64,8 @@ export default async function HomePage() {
           </div>
         </div>
         {wallet.length > 0 && (
-          <div className="flex flex-wrap gap-2 px-5 pb-4">
-            {wallet.map((w) => (
-              <Link key={w.product.id} href={`/shop/${w.product.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line-2 bg-card px-3 py-1.5 text-xs font-semibold">
-                <CupSoda className="size-3.5 text-accent" />{w.product.name} <span className="font-black text-accent">×{w.portions}</span>
-              </Link>
-            ))}
+          <div className="px-5 pb-4">
+            <ProteinShelf size="sm" items={wallet.map((w) => ({ id: w.product.id, name: w.product.name, image_url: w.product.image_url, portions: w.portions }))} />
           </div>
         )}
         <div className="grid grid-cols-2 gap-2 border-t border-line p-3">

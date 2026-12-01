@@ -941,4 +941,6 @@ export const az: Messages = {
   "error.VISIT_REQUIRED": "Rəyi yalnız bu məkanı ziyarət etdikdən sonra yaza bilərsiniz.",
   "error.INVALID_RATING": "1-dən 5-ə qədər ulduz seçin.",
   "event.invalid_wallet_qr": "Yanlış müştəri QR-ı",
+  "profile.myProtein": "Mənim proteinim",
+  "shop.portionsLeftShort": "{n} porsiya qalıb",
 };

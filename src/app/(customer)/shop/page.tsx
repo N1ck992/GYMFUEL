@@ -31,9 +31,9 @@ export default async function ShopPage() {
         {products.map((p) => (
           <Card key={p.id} className="overflow-hidden">
             <Link href={`/shop/${p.id}`} className="flex gap-4 p-4">
-              <ProductImage url={p.image_url} name={p.name} className="size-20" />
+              <ProductImage url={p.image_url} name={p.name} className="h-32 w-28" />
               <div className="min-w-0 flex-1">
-                <p className="font-display text-xl font-black uppercase leading-tight">{p.name}</p>
+                <p className="font-display text-base font-black uppercase leading-tight">{p.name}</p>
                 {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>}
                 <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-accent">
                   <MapPin className="size-3.5" />

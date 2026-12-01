@@ -963,6 +963,8 @@ export const en = {
   "error.VISIT_REQUIRED": "You can review only after visiting this venue.",
   "error.INVALID_RATING": "Choose from 1 to 5 stars.",
   "event.invalid_wallet_qr": "Invalid member QR",
+  "profile.myProtein": "My protein",
+  "shop.portionsLeftShort": "{n} {n:portion|portions} left",
 };
 
 export type MessageKey = keyof typeof en;

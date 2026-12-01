@@ -12,7 +12,8 @@ async function admin() {
 }
 
 const bool = z.preprocess((v) => v === "on" || v === "true", z.boolean());
-const url = z.string().trim().max(1024).transform((v) => v || null).pipe(z.string().url().nullable());
+const url = z.string().trim().max(1024).transform((v) => v || null)
+  .pipe(z.union([z.string().url(), z.string().regex(/^\/[A-Za-z0-9/_.-]+$/)]).nullable());
 const money = z.preprocess((v) => String(v ?? "").trim().replace(",", "."), z.coerce.number().min(0).max(100000));
 
 export async function saveProductAction(_: FormState, formData: FormData): Promise<FormState> {
