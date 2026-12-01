@@ -73,7 +73,7 @@ export function RewardsTabs({ owned, catalog }: { owned: OwnedItem[]; catalog: C
         )) : (
           <EmptyState icon={<Gift className="size-7" />} title={t("rewards.emptyTitle")}
             body={t("rewards.emptyBody")}
-            action={<ButtonLink href="/scan">{t("home.scan")}</ButtonLink>} />
+            action={<ButtonLink href="/wallet">{t("nav.myQr")}</ButtonLink>} />
         ))}
 
         {tab === "Unlock" && (catalog.length ? catalog.map((c) => (

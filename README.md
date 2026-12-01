@@ -1,6 +1,6 @@
 # GYMFUEL CLUB
 
-**Train. Scan. Reward.** A mobile-first fitness rewards platform (PWA). Members scan a QR code at partner gyms, fitness clubs and fitness bars, check in, earn points and unlock rewards such as a free protein shake. Venue staff scan the member's reward QR from a dedicated venue app to redeem it. A super admin manages venues, campaigns, rewards, staff, analytics and fraud signals.
+**Train. Scan. Reward.** A mobile-first protein wallet and rewards platform (PWA). Members buy protein, show their personal QR at partner gyms and fitness bars, the bartender scans it and hands out a portion; the visit and bonus points are recorded automatically. (Printed venue-poster check-ins are switched off: a photo of a poster could be shared.) Venue staff scan the member's reward QR from a dedicated venue app to redeem it. A super admin manages venues, campaigns, rewards, staff, analytics and fraud signals.
 
 | App | Path | Who |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ To try the full flow on one computer, open `/admin/venues/<id>` and copy the ven
 ## Deploy
 
 1. Create a Supabase project. Easiest: open **SQL Editor → New query**, paste the whole of `supabase/setup.sql` (all migrations + demo data + pg_cron schedule) and click **Run**, once. Alternative with the CLI: `npx supabase link --project-ref <ref>` then `npx supabase db push`, then run `supabase/seed.sql` in the SQL editor.
-   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-007.sql` in order.
+   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-008.sql` in order.
 2. In Supabase → Authentication → URL configuration, set the **Site URL** to your domain and add `https://<domain>/**` to the redirect URLs.
 3. Optional:
    - Enable the **pg_cron** extension and re-run the last `do $$ … $$` block of `20261128000002_functions.sql` to schedule hourly reward expiry and expiring-soon notifications.

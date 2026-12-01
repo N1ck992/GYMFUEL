@@ -46,9 +46,6 @@ export function VenueForm({ venue }: { venue?: Venue }) {
           <Field label={t("admin.pointsOverride")} htmlFor="checkin_points_override" hint={t("admin.pointsOverrideHint")} error={fe.checkin_points_override}>
             <Input id="checkin_points_override" name="checkin_points_override" inputMode="numeric" defaultValue={venue?.checkin_points_override ?? ""} />
           </Field>
-          <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold">
-            <input type="checkbox" name="checkin_enabled" defaultChecked={venue?.checkin_enabled ?? true} className="size-5 accent-[#C6FF45]" /> {t("admin.acceptCheckins")}
-          </label>
         </div>
       </details>
       <div className="md:col-span-2"><Button type="submit" size="lg" disabled={pending}>{pending ? <Spinner /> : venue ? t("admin.saveVenue") : t("admin.createVenue")}</Button></div>

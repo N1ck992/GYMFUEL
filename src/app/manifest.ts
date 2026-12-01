@@ -19,7 +19,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Scan QR", url: "/scan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "My QR", url: "/wallet", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "My rewards", url: "/rewards", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };

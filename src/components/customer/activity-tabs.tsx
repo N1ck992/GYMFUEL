@@ -40,7 +40,7 @@ export function ActivityTabs({ visits, ledger }: { visits: Visit[]; ledger: Tx[]
             ))}
           </ul>
         ) : (
-          <EmptyState title={t("activity.noVisitsTitle")} body={t("activity.noVisitsBody")} action={<ButtonLink href="/scan">{t("home.scan")}</ButtonLink>} />
+          <EmptyState title={t("activity.noVisitsTitle")} body={t("activity.noVisitsBody")} action={<ButtonLink href="/wallet">{t("nav.myQr")}</ButtonLink>} />
         )
       ) : ledger.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-card">

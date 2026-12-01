@@ -49,7 +49,6 @@ const venueSchema = z.object({
   latitude: optNum(z.number().min(-90).max(90)),
   longitude: optNum(z.number().min(-180).max(180)),
   status: z.enum(["active", "disabled"]),
-  checkin_enabled: bool,
   checkin_points_override: optNum(z.number().int().min(0).max(10000)),
 });
 
@@ -69,14 +68,6 @@ export async function saveVenueAction(_: FormState, formData: FormData): Promise
   if (error) return { error: error.message };
   revalidatePath("/admin/venues");
   redirect(`/admin/venues/${data.id}`);
-}
-
-export async function venueQrAction(formData: FormData) {
-  const { supabase } = await admin();
-  const id = String(formData.get("venue_id"));
-  const op = String(formData.get("op"));
-  await supabase.rpc(op === "revoke" ? "admin_revoke_venue_qr" : "admin_regenerate_venue_qr", { p_venue_id: id });
-  revalidatePath(`/admin/venues/${id}`);
 }
 
 // ---------------------------------------------------------------- Rewards
