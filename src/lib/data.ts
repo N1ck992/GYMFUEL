@@ -64,3 +64,9 @@ export async function getVenuesWithPromos(supabase: SupabaseClient): Promise<{
   });
   return { venues: decorated, campaigns: liveCampaigns, rewards: liveRewards };
 }
+
+/** Level perks in the member's language; Russian (`perks`) is the main version. */
+export function levelPerks(level: Pick<MembershipLevel, "perks" | "perks_az" | "perks_en">, locale: string) {
+  const localized = locale === "az" ? level.perks_az : locale === "en" ? level.perks_en : undefined;
+  return localized?.length ? localized : level.perks;
+}

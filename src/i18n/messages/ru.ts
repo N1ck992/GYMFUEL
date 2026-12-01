@@ -746,7 +746,7 @@ export const ru: Messages = {
   "set.levelName": "Название уровня",
   "set.unlocksAt": "Открывается с (баллов за всё время)",
   "set.multiplier": "Множитель баллов",
-  "set.perks": "Привилегии (по одной в строке)",
+  "set.perks": "Привилегии — по-русски, основной язык (по одной в строке)",
   "set.saveLevel": "Сохранить {level}",
   "set.thresholdTaken": "Другой уровень уже использует этот порог баллов.",
   "set.levelSaved": "Уровень {level} сохранён — уровни участников пересчитаны.",
@@ -981,4 +981,7 @@ export const ru: Messages = {
   "bonus.pts": "{n} б.",
   "profile.recentVisits": "Где я был",
   "auth.tooManyAttempts": "Слишком много попыток. Попробуйте через {n} {n:минуту|минуты|минут}.",
+  "set.perksTranslations": "Переводы (необязательно)",
+  "set.perksAz": "Привилегии на азербайджанском",
+  "set.perksEn": "Привилегии на английском",
 };

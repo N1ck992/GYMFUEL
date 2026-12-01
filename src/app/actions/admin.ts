@@ -245,13 +245,16 @@ export async function saveSettingsAction(_: FormState, formData: FormData): Prom
   return { message: t("set.saved") };
 }
 
+const lines = z.string().max(1000).default("").transform((v) => v.split("\n").map((s) => s.trim()).filter(Boolean));
 const levelSchema = z.object({
   code: z.string().regex(/^[a-z_]{2,24}$/),
   name: z.string().trim().min(1).max(30),
   min_points: z.coerce.number().int().min(0),
   points_multiplier: z.coerce.number().min(0.5).max(5),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-  perks: z.string().max(1000).transform((v) => v.split("\n").map((s) => s.trim()).filter(Boolean)),
+  perks: lines,
+  perks_az: lines,
+  perks_en: lines,
 });
 
 export async function saveLevelAction(_: FormState, formData: FormData): Promise<FormState> {

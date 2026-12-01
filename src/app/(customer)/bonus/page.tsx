@@ -3,7 +3,7 @@ import { ChevronRight, Gift, History, MapPin, UserPlus } from "lucide-react";
 import { LevelBadge } from "@/components/brand";
 import { Card, PageTitle, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { getLevels, levelInfo } from "@/lib/data";
+import { getLevels, levelInfo, levelPerks } from "@/lib/data";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -12,7 +12,7 @@ export async function generateMetadata() {
 
 export default async function BonusPage() {
   const { supabase, profile } = await requireUser("/bonus");
-  const { t, number, date } = await getI18n();
+  const { t, number, date, locale } = await getI18n();
   const [levels, { data: settings }, { data: visits }] = await Promise.all([
     getLevels(supabase),
     supabase.from("platform_settings").select("checkin_points, new_venue_bonus_points, checkin_cooldown_hours, checkin_rule").single(),
@@ -20,6 +20,7 @@ export default async function BonusPage() {
       .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(30),
   ]);
   const lvl = levelInfo(profile, levels);
+  const perks = levelPerks(lvl.current, locale);
   const perVisit = settings?.checkin_points ?? 10;
   const firstBonus = settings?.new_venue_bonus_points ?? 0;
 
@@ -50,9 +51,9 @@ export default async function BonusPage() {
               </div>
             ))}
           </div>
-          {lvl.current.perks.length > 0 && (
+          {perks.length > 0 && (
             <ul className="mt-4 space-y-1 text-sm text-muted">
-              {lvl.current.perks.map((p) => <li key={p}>• {p}</li>)}
+              {perks.map((p) => <li key={p}>• {p}</li>)}
             </ul>
           )}
         </div>

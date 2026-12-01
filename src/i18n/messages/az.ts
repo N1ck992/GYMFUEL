@@ -746,7 +746,7 @@ export const az: Messages = {
   "set.levelName": "Səviyyənin adı",
   "set.unlocksAt": "Açılır (ümumi xal)",
   "set.multiplier": "Xal əmsalı",
-  "set.perks": "Üstünlüklər (hər sətirdə bir)",
+  "set.perks": "Üstünlüklər — rus dilində, əsas (hər sətirdə bir)",
   "set.saveLevel": "{level} yadda saxla",
   "set.thresholdTaken": "Başqa səviyyə artıq bu xal həddindən istifadə edir.",
   "set.levelSaved": "{level} yadda saxlanıldı — üzvlərin səviyyələri yenidən hesablandı.",
@@ -981,4 +981,7 @@ export const az: Messages = {
   "bonus.pts": "{n} xal",
   "profile.recentVisits": "Getdiyim yerlər",
   "auth.tooManyAttempts": "Çox cəhd edildi. {n} dəqiqədən sonra yenidən cəhd edin.",
+  "set.perksTranslations": "Tərcümələr (istəyə bağlı)",
+  "set.perksAz": "Üstünlüklər azərbaycan dilində",
+  "set.perksEn": "Üstünlüklər ingilis dilində",
 };

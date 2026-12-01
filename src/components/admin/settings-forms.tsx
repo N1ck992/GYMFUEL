@@ -87,6 +87,13 @@ export function LevelForm({ level: l }: { level: MembershipLevel }) {
         <Field label={t("set.multiplier")} htmlFor={`mult_${l.code}`}><Input id={`mult_${l.code}`} name="points_multiplier" type="number" step="0.05" min={0.5} max={5} defaultValue={l.points_multiplier} /></Field>
       </div>
       <Field label={t("set.perks")} htmlFor={`perks_${l.code}`}><Textarea id={`perks_${l.code}`} name="perks" defaultValue={l.perks.join("\n")} /></Field>
+      <details className="rounded-xl border border-line-2 p-3">
+        <summary className="cursor-pointer text-xs font-bold text-muted">{t("set.perksTranslations")}</summary>
+        <div className="mt-3 space-y-3">
+          <Field label={t("set.perksAz")} htmlFor={`perks_az_${l.code}`}><Textarea id={`perks_az_${l.code}`} name="perks_az" defaultValue={(l.perks_az ?? []).join("\n")} /></Field>
+          <Field label={t("set.perksEn")} htmlFor={`perks_en_${l.code}`}><Textarea id={`perks_en_${l.code}`} name="perks_en" defaultValue={(l.perks_en ?? []).join("\n")} /></Field>
+        </div>
+      </details>
       <Button type="submit" size="sm" variant="secondary" disabled={pending}>{pending ? <Spinner className="size-4" /> : t("set.saveLevel", { level: l.name })}</Button>
     </form>
   );

@@ -767,7 +767,7 @@ export const en = {
   "set.levelName": "Level name",
   "set.unlocksAt": "Unlocks at (lifetime pts)",
   "set.multiplier": "Points multiplier",
-  "set.perks": "Perks (one per line)",
+  "set.perks": "Perks — Russian, main (one per line)",
   "set.saveLevel": "Save {level}",
   "set.thresholdTaken": "Another level already uses that points threshold.",
   "set.levelSaved": "{level} saved — member levels recalculated.",
@@ -1003,6 +1003,9 @@ export const en = {
   "bonus.pts": "{n} pts",
   "profile.recentVisits": "Where I've been",
   "auth.tooManyAttempts": "Too many attempts. Try again in {n} {n:minute|minutes}.",
+  "set.perksTranslations": "Translations (optional)",
+  "set.perksAz": "Perks in Azerbaijani",
+  "set.perksEn": "Perks in English",
 };
 
 export type MessageKey = keyof typeof en;

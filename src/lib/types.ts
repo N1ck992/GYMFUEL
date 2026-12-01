@@ -29,6 +29,8 @@ export interface MembershipLevel {
   points_multiplier: number;
   color: string;
   perks: string[];
+  perks_az?: string[];
+  perks_en?: string[];
 }
 
 export interface Venue {
