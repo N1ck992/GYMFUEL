@@ -2797,6 +2797,13 @@ create policy "media trainers manager write" on storage.objects for insert to au
   );
 
 
+-- >>>>>>>>>> supabase/migrations/20261201000009_jar_portions.sql
+-- Servings in one jar of a product (e.g. 74 for a 2.29 kg ON Gold Standard).
+-- Lets the app show balances as jars ("2 jars · 148 portions") and packages as "1 jar".
+alter table public.products
+  add column if not exists jar_portions int check (jar_portions is null or jar_portions between 1 and 1000);
+
+
 -- >>>>>>>>>> supabase/seed.sql
 -- =====================================================================
 -- GYMFUEL CLUB — default configuration + demo data
@@ -2917,3 +2924,9 @@ where not exists (select 1 from public.trainers);
 
 -- Shop starts with a single product; the isolate stays as an inactive example.
 update public.products set is_active = false where id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc2';
+
+-- ON Gold Standard is sold by the jar: 1 jar = 74 portions for 190 ₼.
+update public.products set jar_portions = 74 where id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
+update public.product_packages set is_active = false where product_id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
+insert into public.product_packages (product_id, portions, price_azn, label, sort_order, is_active)
+values ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 74, 190.00, '', 1, true);

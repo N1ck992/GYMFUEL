@@ -945,4 +945,11 @@ export const az: Messages = {
   "shop.portionsLeftShort": "{n} porsiya qalıb",
   "adminShop.firstPackage": "Qiymət (ilk paket)",
   "adminShop.firstPackageHint": "Məsələn, 1 porsiya 6 ₼. 5 və 10 porsiyalıq paketləri yadda saxladıqdan sonra əlavə edə bilərsiniz.",
+  "shop.jars": "{n} banka",
+  "shop.jarsShort": "{n} banka",
+  "shop.jarContains": "İçində {n} porsiya · porsiyası {price}",
+  "shop.buyJar": "Banka al · {price}",
+  "shop.portionsOf": "{total} porsiyadan {n} qalıb",
+  "adminShop.jarPortions": "Bankada porsiya",
+  "adminShop.jarPortionsHint": "Bir bankada neçə porsiya var (məsələn, 74). Bu qədər porsiyalı paket «1 banka» kimi satılır.",
 };

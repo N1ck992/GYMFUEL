@@ -4,7 +4,7 @@ import { BuyButton } from "@/components/shop/buy-button";
 import { ProductImage } from "@/components/shop/product-image";
 import { Badge, Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { formatAzn, getCatalog } from "@/lib/commerce";
+import { formatAzn, getCatalog, jarsInPackage } from "@/lib/commerce";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -42,15 +42,26 @@ export default async function ShopPage() {
               </div>
               <ChevronRight className="size-5 self-center text-muted" />
             </Link>
-            <div className="grid grid-cols-3 gap-2 border-t border-line p-3">
-              {p.packages.map((pk) => (
-                <BuyButton key={pk.id} testMode={testMode} variant={pk.portions > 1 ? "secondary" : "secondary"} className="h-auto flex-col gap-0.5 py-3 normal-case"
-                  target={{ kind: "product", packageId: pk.id, title: `${t("shop.portions", { n: pk.portions })} · ${p.name}`, subtitle: t("shop.pricePerPortion", { price: formatAzn(pk.price_azn / pk.portions) }), price: formatAzn(pk.price_azn) }}>
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted">{t("shop.portions", { n: pk.portions })}</span>
-                  <span className="font-display text-lg font-black text-text">{formatAzn(pk.price_azn)}</span>
-                  {pk.label && <span className="text-[10px] font-black text-accent">{pk.label}</span>}
-                </BuyButton>
-              ))}
+            <div className={p.packages.length === 1 ? "border-t border-line p-3" : "grid grid-cols-3 gap-2 border-t border-line p-3"}>
+              {p.packages.map((pk) => {
+                const jars = jarsInPackage(pk.portions, p.jar_portions);
+                const unit = jars ? t("shop.jars", { n: jars }) : t("shop.portions", { n: pk.portions });
+                const target = { kind: "product" as const, packageId: pk.id, title: `${unit} · ${p.name}`,
+                  subtitle: jars ? t("shop.jarContains", { n: pk.portions, price: formatAzn(pk.price_azn / pk.portions) }) : t("shop.pricePerPortion", { price: formatAzn(pk.price_azn / pk.portions) }),
+                  price: formatAzn(pk.price_azn) };
+                return p.packages.length === 1 ? (
+                  <BuyButton key={pk.id} testMode={testMode} className="h-auto w-full flex-col gap-0.5 py-3 normal-case" target={target}>
+                    <span className="font-display text-lg font-black uppercase">{jars ? t("shop.buyJar", { price: formatAzn(pk.price_azn) }) : `${unit} · ${formatAzn(pk.price_azn)}`}</span>
+                    <span className="text-xs font-semibold opacity-80">{target.subtitle}</span>
+                  </BuyButton>
+                ) : (
+                  <BuyButton key={pk.id} testMode={testMode} variant="secondary" className="h-auto flex-col gap-0.5 py-3 normal-case" target={target}>
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted">{unit}</span>
+                    <span className="font-display text-lg font-black text-text">{formatAzn(pk.price_azn)}</span>
+                    {pk.label && <span className="text-[10px] font-black text-accent">{pk.label}</span>}
+                  </BuyButton>
+                );
+              })}
             </div>
           </Card>
         ))}

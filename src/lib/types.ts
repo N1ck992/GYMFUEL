@@ -135,6 +135,7 @@ export interface Product {
   available_all_venues: boolean;
   is_active: boolean;
   sort_order: number;
+  jar_portions: number | null;
 }
 
 export interface ProductPackage {

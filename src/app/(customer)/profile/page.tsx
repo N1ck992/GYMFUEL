@@ -22,11 +22,11 @@ export default async function ProfilePage() {
     supabase.from("user_rewards").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("status", "redeemed"),
   ]);
   const lvl = levelInfo(profile, levels);
-  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url)")
+  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url, jar_portions)")
     .eq("user_id", profile.id).gt("portions", 0);
   const shelf = (balances ?? []).map((b) => {
-    const p = b.product as unknown as { id: string; name: string; image_url: string | null };
-    return { id: p.id, name: p.name, image_url: p.image_url, portions: b.portions };
+    const p = b.product as unknown as { id: string; name: string; image_url: string | null; jar_portions: number | null };
+    return { id: p.id, name: p.name, image_url: p.image_url, jar_portions: p.jar_portions, portions: b.portions };
   });
 
   const links = [
@@ -48,6 +48,18 @@ export default async function ProfilePage() {
         <p className="mt-2 text-xs text-muted">{t("profile.memberSince", { date: date(profile.created_at) })}</p>
       </section>
 
+      <section>
+        <SectionTitle action={<Link href="/shop" className="text-xs font-bold uppercase tracking-wider text-accent">{t("wallet.buyMore")}</Link>}>{t("profile.myProtein")}</SectionTitle>
+        {shelf.length ? (
+          <ProteinShelf items={shelf} />
+        ) : (
+          <Card className="flex items-center justify-between gap-3 p-4 text-sm text-muted">
+            {t("wallet.emptyTitle")}
+            <ButtonLink href="/shop" size="sm">{t("wallet.buyProtein")}</ButtonLink>
+          </Card>
+        )}
+      </section>
+
       <div className="grid grid-cols-2 gap-3">
         {[
           [t("profile.points"), number(profile.points_balance)],
@@ -61,18 +73,6 @@ export default async function ProfilePage() {
           </Card>
         ))}
       </div>
-
-      <section>
-        <SectionTitle action={<Link href="/shop" className="text-xs font-bold uppercase tracking-wider text-accent">{t("wallet.buyMore")}</Link>}>{t("profile.myProtein")}</SectionTitle>
-        {shelf.length ? (
-          <ProteinShelf items={shelf} />
-        ) : (
-          <Card className="flex items-center justify-between gap-3 p-4 text-sm text-muted">
-            {t("wallet.emptyTitle")}
-            <ButtonLink href="/shop" size="sm">{t("wallet.buyProtein")}</ButtonLink>
-          </Card>
-        )}
-      </section>
 
       <section>
         <SectionTitle>{t("profile.membership")}</SectionTitle>

@@ -117,3 +117,9 @@ where not exists (select 1 from public.trainers);
 
 -- Shop starts with a single product; the isolate stays as an inactive example.
 update public.products set is_active = false where id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc2';
+
+-- ON Gold Standard is sold by the jar: 1 jar = 74 portions for 190 ₼.
+update public.products set jar_portions = 74 where id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
+update public.product_packages set is_active = false where product_id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
+insert into public.product_packages (product_id, portions, price_azn, label, sort_order, is_active)
+values ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 74, 190.00, '', 1, true);

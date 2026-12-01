@@ -967,6 +967,13 @@ export const en = {
   "shop.portionsLeftShort": "{n} {n:portion|portions} left",
   "adminShop.firstPackage": "Price (first package)",
   "adminShop.firstPackageHint": "e.g. 1 portion for 6 ₼. You can add 5- and 10-portion packages after saving.",
+  "shop.jars": "{n} {n:jar|jars}",
+  "shop.jarsShort": "{n} {n:jar|jars}",
+  "shop.jarContains": "{n} portions inside · {price} per portion",
+  "shop.buyJar": "Buy a jar · {price}",
+  "shop.portionsOf": "{n} of {total} portions left",
+  "adminShop.jarPortions": "Portions per jar",
+  "adminShop.jarPortionsHint": "Servings in one jar (e.g. 74). Packages with this many portions are sold as \"1 jar\".",
 };
 
 export type MessageKey = keyof typeof en;

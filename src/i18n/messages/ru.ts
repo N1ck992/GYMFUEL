@@ -945,4 +945,11 @@ export const ru: Messages = {
   "shop.portionsLeftShort": "Осталось {n} {n:порция|порции|порций}",
   "adminShop.firstPackage": "Цена (первый пакет)",
   "adminShop.firstPackageHint": "Например, 1 порция за 6 ₼. Пакеты на 5 и 10 порций можно добавить после сохранения.",
+  "shop.jars": "{n} {n:банка|банки|банок}",
+  "shop.jarsShort": "{n} {n:банка|банки|банок}",
+  "shop.jarContains": "Внутри {n} порций · {price} за порцию",
+  "shop.buyJar": "Купить банку · {price}",
+  "shop.portionsOf": "Осталось {n} из {total} порций",
+  "adminShop.jarPortions": "Порций в банке",
+  "adminShop.jarPortionsHint": "Сколько порций в одной банке (например, 74). Пакет с таким числом порций продаётся как «1 банка».",
 };

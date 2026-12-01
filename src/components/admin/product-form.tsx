@@ -20,6 +20,9 @@ export function ProductForm({ product, venues, selected }: { product?: Product; 
       </div>
       <Field label={t("f.name")} htmlFor="name"><Input id="name" name="name" defaultValue={product?.name} required maxLength={80} /></Field>
       <Field label={t("trainers.order")} htmlFor="sort_order"><Input id="sort_order" name="sort_order" type="number" min={0} defaultValue={product?.sort_order ?? 0} /></Field>
+      <Field label={t("adminShop.jarPortions")} htmlFor="jar_portions" hint={t("adminShop.jarPortionsHint")}>
+        <Input id="jar_portions" name="jar_portions" type="number" min={1} max={1000} defaultValue={product?.jar_portions ?? ""} />
+      </Field>
       <div className="md:col-span-2"><Field label={t("f.description")} htmlFor="description"><Textarea id="description" name="description" defaultValue={product?.description} maxLength={1000} /></Field></div>
       <ImageField name="image_url" label={t("f.image")} defaultValue={product?.image_url} folder="products" />
       {!product && (

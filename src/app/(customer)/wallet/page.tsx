@@ -15,11 +15,11 @@ export default async function WalletPage() {
   const { supabase, profile } = await requireUser("/wallet");
   const { t, dateTime, number } = await getI18n();
   const [{ data: balances }, { data: portionTx }, { data: creditTx }] = await Promise.all([
-    supabase.from("product_balances").select("portions, product:products(id, name, image_url, available_all_venues)").eq("user_id", profile.id).gt("portions", 0),
+    supabase.from("product_balances").select("portions, product:products(id, name, image_url, jar_portions, available_all_venues)").eq("user_id", profile.id).gt("portions", 0),
     supabase.from("portion_transactions").select("id, amount, kind, created_at, product:products(name), venue:venues(name)").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(20),
     supabase.from("credit_transactions").select("id, amount, kind, note, created_at, venue:venues(name)").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(20),
   ]);
-  const items = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null } }));
+  const items = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null; jar_portions: number | null } }));
   const history = [
     ...(portionTx ?? []).map((x) => ({
       id: x.id, at: x.created_at, amount: x.amount, unit: "portion" as const, kind: x.kind,
@@ -40,7 +40,7 @@ export default async function WalletPage() {
         <SectionTitle action={<Link href="/shop" className="text-xs font-bold uppercase tracking-wider text-accent">{t("wallet.buyMore")}</Link>}>{t("wallet.balance")}</SectionTitle>
         {items.length > 0 && (
           <div className="mb-3">
-            <ProteinShelf items={items.map((it) => ({ id: it.product.id, name: it.product.name, image_url: it.product.image_url, portions: it.portions }))} />
+            <ProteinShelf items={items.map((it) => ({ id: it.product.id, name: it.product.name, image_url: it.product.image_url, jar_portions: it.product.jar_portions, portions: it.portions }))} />
           </div>
         )}
         <Card className="divide-y divide-line">

@@ -30,3 +30,9 @@ export function productAvailableAt(p: Pick<ProductWithPackages, "available_all_v
 export function formatAzn(n: number) {
   return `${Number(n).toFixed(Number.isInteger(Number(n)) ? 0 : 2)} ₼`;
 }
+
+/** "1 jar" style label when a package is a whole number of jars, otherwise null. */
+export function jarsInPackage(portions: number, jarPortions: number | null | undefined) {
+  if (!jarPortions || portions % jarPortions !== 0) return null;
+  return portions / jarPortions;
+}

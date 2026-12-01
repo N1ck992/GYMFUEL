@@ -6,7 +6,7 @@ import { BuyButton } from "@/components/shop/buy-button";
 import { ProductImage } from "@/components/shop/product-image";
 import { Card, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { formatAzn, getCatalog } from "@/lib/commerce";
+import { formatAzn, getCatalog, jarsInPackage } from "@/lib/commerce";
 import type { Venue } from "@/lib/types";
 import { getI18n } from "@/i18n/server";
 
@@ -41,18 +41,23 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <section>
         <SectionTitle>{t("shop.choosePackage")}</SectionTitle>
         <div className="space-y-2">
-          {p.packages.map((pk) => (
-            <Card key={pk.id} className="flex items-center gap-4 p-4">
-              <div className="flex-1">
-                <p className="font-display text-xl font-black uppercase">{t("shop.portions", { n: pk.portions })}</p>
-                <p className="text-xs text-muted">{t("shop.pricePerPortion", { price: formatAzn(pk.price_azn / pk.portions) })}{pk.label ? ` · ${pk.label}` : ""}</p>
-              </div>
-              <BuyButton testMode={settings?.test_payments_enabled ?? false}
-                target={{ kind: "product", packageId: pk.id, title: `${t("shop.portions", { n: pk.portions })} · ${p.name}`, subtitle: t("shop.pricePerPortion", { price: formatAzn(pk.price_azn / pk.portions) }), price: formatAzn(pk.price_azn) }}>
-                {formatAzn(pk.price_azn)}
-              </BuyButton>
-            </Card>
-          ))}
+          {p.packages.map((pk) => {
+            const jars = jarsInPackage(pk.portions, p.jar_portions);
+            const unit = jars ? t("shop.jars", { n: jars }) : t("shop.portions", { n: pk.portions });
+            const sub = jars ? t("shop.jarContains", { n: pk.portions, price: formatAzn(pk.price_azn / pk.portions) }) : t("shop.pricePerPortion", { price: formatAzn(pk.price_azn / pk.portions) });
+            return (
+              <Card key={pk.id} className="flex items-center gap-4 p-4">
+                <div className="flex-1">
+                  <p className="font-display text-xl font-black uppercase">{unit}</p>
+                  <p className="text-xs text-muted">{sub}{pk.label ? ` · ${pk.label}` : ""}</p>
+                </div>
+                <BuyButton testMode={settings?.test_payments_enabled ?? false}
+                  target={{ kind: "product", packageId: pk.id, title: `${unit} · ${p.name}`, subtitle: sub, price: formatAzn(pk.price_azn) }}>
+                  {formatAzn(pk.price_azn)}
+                </BuyButton>
+              </Card>
+            );
+          })}
         </div>
       </section>
 

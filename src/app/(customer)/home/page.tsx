@@ -24,9 +24,9 @@ export default async function HomePage() {
       .eq("user_id", profile.id).eq("status", "available").gt("expires_at", nowIso),
     supabase.from("user_rewards").select("id, reward_id, status, expires_at").eq("user_id", profile.id),
   ]);
-  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url)")
+  const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url, jar_portions)")
     .eq("user_id", profile.id).gt("portions", 0);
-  const wallet = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null } }));
+  const wallet = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null; jar_portions: number | null } }));
   const totalPortions = wallet.reduce((sum, w) => sum + w.portions, 0);
   const lvl = levelInfo(profile, levels);
 
@@ -65,7 +65,7 @@ export default async function HomePage() {
         </div>
         {wallet.length > 0 && (
           <div className="px-5 pb-4">
-            <ProteinShelf size="sm" items={wallet.map((w) => ({ id: w.product.id, name: w.product.name, image_url: w.product.image_url, portions: w.portions }))} />
+            <ProteinShelf size="sm" items={wallet.map((w) => ({ id: w.product.id, name: w.product.name, image_url: w.product.image_url, jar_portions: w.product.jar_portions, portions: w.portions }))} />
           </div>
         )}
         <div className="grid grid-cols-2 gap-2 border-t border-line p-3">

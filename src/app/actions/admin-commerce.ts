@@ -25,6 +25,7 @@ export async function saveProductAction(_: FormState, formData: FormData): Promi
     available_all_venues: bool,
     is_active: bool,
     sort_order: z.coerce.number().int().min(0).max(1000),
+    jar_portions: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(1).max(1000).nullable()),
   }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: t("admin.v.fix") };
   const venueIds = formData.getAll("venue_ids").map(String).filter(Boolean);
