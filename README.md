@@ -16,6 +16,7 @@
 - Each product can be redeemable at all venues or only selected ones. **Admin → Settlement** shows what every venue handed out in a period (CSV export) for paying the venues.
 - Payments run in **test mode** until a real payment provider is connected (Admin → Settings). Admins can also grant portions and credits manually.
 - Product images: jar packshots shown in the shop, home, wallet and profile ("My protein" shelf). Bundled placeholders live in `public/products/`; upload real photos in Admin → Products.
+- **Visits & bonuses:** when staff scan a member's QR and hand out a portion or charge credits, the visit is recorded automatically (once per venue per cooldown) with bonus points, first-visit bonus and referral activation. Members see visits and bonus rules in `/bonus`; the home screen stays focused on protein.
 - Venues have **ratings and reviews**, **trainers** with their own pages and reviews. Only members who actually visited a venue can review it.
 
 ## Stack
@@ -82,7 +83,7 @@ To try the full flow on one computer, open `/admin/venues/<id>` and copy the ven
 ## Deploy
 
 1. Create a Supabase project. Easiest: open **SQL Editor → New query**, paste the whole of `supabase/setup.sql` (all migrations + demo data + pg_cron schedule) and click **Run**, once. Alternative with the CLI: `npx supabase link --project-ref <ref>` then `npx supabase db push`, then run `supabase/seed.sql` in the SQL editor.
-   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` (branded jar images).
+   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-006.sql` in order.
 2. In Supabase → Authentication → URL configuration, set the **Site URL** to your domain and add `https://<domain>/**` to the redirect URLs.
 3. Optional:
    - Enable the **pg_cron** extension and re-run the last `do $$ … $$` block of `20261128000002_functions.sql` to schedule hourly reward expiry and expiring-soon notifications.

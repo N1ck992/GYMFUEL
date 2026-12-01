@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, ExternalLink, Gift, MapPin, Phone, ScanLine } from "lucide-react";
+import { ArrowLeft, Clock, ExternalLink, Gift, MapPin, Phone, QrCode } from "lucide-react";
 import { VenueCover, VenueLogo } from "@/components/brand";
 import { RewardCard } from "@/components/customer/reward-card";
 import { Reviews } from "@/components/reviews/reviews";
@@ -124,11 +124,6 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
       </section>
 
       <section>
-        <SectionTitle>{t("reviews.titleCount", { n: venue.rating_count })}</SectionTitle>
-        <Reviews kind="venue" targetId={venue.id} reviews={(reviews ?? []) as Review[]} canReview={!!canReview} />
-      </section>
-
-      <section>
         <SectionTitle>{t("venue.howTo")}</SectionTitle>
         <Card className="p-5">
           <ol className="space-y-3 text-sm">
@@ -139,9 +134,15 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
           <p className="mt-4 text-xs text-muted">
             {settings?.checkin_rule === "calendar_day" ? t("venue.rulePerDay") : t("venue.rulePerHours", { n: settings?.checkin_cooldown_hours ?? 24 })}
           </p>
-          <ButtonLink href="/scan" size="lg" className="mt-5 w-full"><ScanLine className="size-5" /> {t("home.scan")}</ButtonLink>
+          <ButtonLink href="/wallet" size="lg" className="mt-5 w-full"><QrCode className="size-5" /> {t("nav.myQr")}</ButtonLink>
         </Card>
       </section>
+
+      <section>
+        <SectionTitle>{t("reviews.titleCount", { n: venue.rating_count })}</SectionTitle>
+        <Reviews kind="venue" targetId={venue.id} reviews={(reviews ?? []) as Review[]} canReview={!!canReview} />
+      </section>
+
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Bell, ChevronRight, Gift, LayoutDashboard, LogOut, Pencil, UserPlus, Wallet } from "lucide-react";
+import { Bell, ChevronRight, LayoutDashboard, LogOut, MapPin, Pencil, Sparkles, UserPlus, Wallet } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, LevelBadge } from "@/components/brand";
 import { ButtonLink, Card, SectionTitle } from "@/components/ui";
@@ -14,12 +14,11 @@ export async function generateMetadata() {
 
 export default async function ProfilePage() {
   const { supabase, profile } = await requireUser("/profile");
-  const { t, date, number } = await getI18n();
-  const [levels, { count: visits }, { count: earned }, { count: redeemed }] = await Promise.all([
+  const { t, date } = await getI18n();
+  const [levels, { data: recent }] = await Promise.all([
     getLevels(supabase),
-    supabase.from("check_ins").select("id", { count: "exact", head: true }).eq("user_id", profile.id),
-    supabase.from("user_rewards").select("id", { count: "exact", head: true }).eq("user_id", profile.id),
-    supabase.from("user_rewards").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("status", "redeemed"),
+    supabase.from("check_ins").select("id, created_at, venue:venues(id, name)")
+      .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(3),
   ]);
   const lvl = levelInfo(profile, levels);
   const { data: balances } = await supabase.from("product_balances").select("portions, product:products(id, name, image_url, jar_portions)")
@@ -31,8 +30,7 @@ export default async function ProfilePage() {
 
   const links = [
     { href: "/wallet", label: t("wallet.myWallet"), icon: Wallet },
-    { href: "/rewards", label: t("home.myRewards"), icon: Gift },
-    { href: "/activity", label: t("home.myActivity"), icon: Activity },
+    { href: "/bonus", label: t("bonus.title"), icon: Sparkles },
     { href: "/profile/edit", label: t("profile.edit"), icon: Pencil },
     { href: "/invite", label: t("invite.title"), icon: UserPlus },
     { href: "/notifications", label: t("nav.notifications"), icon: Bell },
@@ -60,44 +58,24 @@ export default async function ProfilePage() {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3">
-        {[
-          [t("profile.points"), number(profile.points_balance)],
-          [t("profile.visits"), visits ?? 0],
-          [t("profile.earned"), earned ?? 0],
-          [t("profile.redeemed"), redeemed ?? 0],
-        ].map(([label, value]) => (
-          <Card key={label} className="p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{label}</p>
-            <p className="font-display text-2xl font-black tabular-nums">{value}</p>
-          </Card>
-        ))}
-      </div>
-
       <section>
-        <SectionTitle>{t("profile.membership")}</SectionTitle>
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold">{t("profile.lifetimePts", { n: number(profile.lifetime_points) })}</span>
-            <span className="text-muted">{lvl.next ? t("profile.nextAt", { level: lvl.next.name, n: number(lvl.next.min_points) }) : t("profile.maxLevel")}</span>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg-2">
-            <div className="h-full rounded-full bg-accent" style={{ width: `${lvl.progress * 100}%` }} />
-          </div>
-          <div className="mt-5 grid grid-cols-4 gap-2">
-            {levels.map((l) => (
-              <div key={l.code} className={`rounded-xl border p-2 text-center ${l.code === lvl.current.code ? "border-accent/50 bg-accent/8" : "border-line"}`}>
-                <p className="font-display text-[11px] font-black uppercase" style={{ color: l.color }}>{l.name}</p>
-                <p className="text-[10px] text-muted">{number(l.min_points)}+</p>
-              </div>
-            ))}
-          </div>
-          {lvl.current.perks.length > 0 && (
-            <ul className="mt-4 space-y-1 text-sm text-muted">
-              {lvl.current.perks.map((p) => <li key={p}>• {p}</li>)}
-            </ul>
-          )}
-        </Card>
+        <SectionTitle action={<Link href="/bonus" className="text-xs font-bold uppercase tracking-wider text-accent">{t("common.seeAll")}</Link>}>{t("profile.recentVisits")}</SectionTitle>
+        {recent?.length ? (
+          <Card className="divide-y divide-line">
+            {recent.map((v) => {
+              const venue = v.venue as unknown as { id: string; name: string } | null;
+              return (
+                <Link key={v.id} href={venue ? `/venues/${venue.id}` : "/bonus"} className="flex items-center gap-3 p-4">
+                  <MapPin className="size-5 shrink-0 text-accent" />
+                  <span className="min-w-0 flex-1 truncate font-semibold">{venue?.name ?? "—"}</span>
+                  <span className="text-xs text-muted">{date(v.created_at)}</span>
+                </Link>
+              );
+            })}
+          </Card>
+        ) : (
+          <Card className="p-4 text-sm text-muted">{t("bonus.visitsEmpty")}</Card>
+        )}
       </section>
 
       <Card className="divide-y divide-line">
