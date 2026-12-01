@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { REMEMBER_COOKIE, applyRememberPolicy } from "@/lib/supabase/cookies";
 
-const PROTECTED = ["/home", "/scan", "/rewards", "/activity", "/profile", "/notifications", "/invite", "/staff", "/admin"];
+const PROTECTED = ["/home", "/bonus", "/scan", "/rewards", "/activity", "/profile", "/notifications", "/invite", "/staff", "/admin"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
