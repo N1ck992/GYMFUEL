@@ -965,6 +965,8 @@ export const en = {
   "event.invalid_wallet_qr": "Invalid member QR",
   "profile.myProtein": "My protein",
   "shop.portionsLeftShort": "{n} {n:portion|portions} left",
+  "adminShop.firstPackage": "Price (first package)",
+  "adminShop.firstPackageHint": "e.g. 1 portion for 6 ₼. You can add 5- and 10-portion packages after saving.",
 };
 
 export type MessageKey = keyof typeof en;

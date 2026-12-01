@@ -36,6 +36,16 @@ export async function saveProductAction(_: FormState, formData: FormData): Promi
     const { data, error } = await supabase.from("products").insert(parsed.data).select("id").single();
     if (error) return { error: error.message };
     id = data.id;
+    // Optional first package so a new product is buyable right away.
+    const first = z.object({
+      first_portions: z.coerce.number().int().min(1).max(1000),
+      first_price: money,
+    }).safeParse({ first_portions: formData.get("first_portions"), first_price: formData.get("first_price") });
+    if (first.success && String(formData.get("first_price") ?? "").trim() !== "") {
+      await supabase.from("product_packages").insert({
+        product_id: id, portions: first.data.first_portions, price_azn: first.data.first_price, sort_order: 1, is_active: true,
+      });
+    }
   }
   await supabase.from("product_venues").delete().eq("product_id", id);
   if (!parsed.data.available_all_venues && venueIds.length) {

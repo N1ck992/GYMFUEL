@@ -81,7 +81,7 @@ on conflict (id) do nothing;
 -- =====================================================================
 insert into public.products (id, name, description, image_url, available_all_venues, sort_order) values
   ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'Optimum Nutrition Gold Standard 100% Whey',
-   '2.27 kg (5 lb) jar · 24 g protein per serving. Shaken at the bar with water or milk.', '/products/whey-gold.svg', true, 1),
+   'Double Rich Chocolate · 2.29 kg (5.05 lb) jar, 74 servings · 24 g protein per serving. Shaken at the bar with water or milk.', '/products/on-gold-standard-whey.webp', true, 1),
   ('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'Dymatize ISO100 Whey Isolate',
    '2.27 kg (5 lb) jar · 25 g protein per serving, hydrolyzed whey isolate. Shaken at the bar with water or milk.', '/products/isolate-blue.svg', true, 2)
 on conflict (id) do nothing;
@@ -114,3 +114,6 @@ select v, n, sp, b, s from (values
   ('33333333-3333-4333-8333-333333333333'::uuid, 'Nigar Guliyeva', 'Yoga · Pilates', 'Certified yoga and pilates instructor.', 2)
 ) as x(v, n, sp, b, s)
 where not exists (select 1 from public.trainers);
+
+-- Shop starts with a single product; the isolate stays as an inactive example.
+update public.products set is_active = false where id = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc2';

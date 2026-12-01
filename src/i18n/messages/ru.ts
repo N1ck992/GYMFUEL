@@ -943,4 +943,6 @@ export const ru: Messages = {
   "event.invalid_wallet_qr": "Неверный QR клиента",
   "profile.myProtein": "Мой протеин",
   "shop.portionsLeftShort": "Осталось {n} {n:порция|порции|порций}",
+  "adminShop.firstPackage": "Цена (первый пакет)",
+  "adminShop.firstPackageHint": "Например, 1 порция за 6 ₼. Пакеты на 5 и 10 порций можно добавить после сохранения.",
 };

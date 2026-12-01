@@ -22,6 +22,14 @@ export function ProductForm({ product, venues, selected }: { product?: Product; 
       <Field label={t("trainers.order")} htmlFor="sort_order"><Input id="sort_order" name="sort_order" type="number" min={0} defaultValue={product?.sort_order ?? 0} /></Field>
       <div className="md:col-span-2"><Field label={t("f.description")} htmlFor="description"><Textarea id="description" name="description" defaultValue={product?.description} maxLength={1000} /></Field></div>
       <ImageField name="image_url" label={t("f.image")} defaultValue={product?.image_url} folder="products" />
+      {!product && (
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4 md:col-span-2">
+          <p className="col-span-2 text-sm font-semibold">{t("adminShop.firstPackage")}</p>
+          <Field label={t("adminShop.portions")} htmlFor="first_portions"><Input id="first_portions" name="first_portions" type="number" min={1} defaultValue={1} /></Field>
+          <Field label={t("adminShop.priceAzn")} htmlFor="first_price"><Input id="first_price" name="first_price" inputMode="decimal" placeholder="6" /></Field>
+          <p className="col-span-2 text-xs text-muted">{t("adminShop.firstPackageHint")}</p>
+        </div>
+      )}
       <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold">
         <input type="checkbox" name="is_active" defaultChecked={product?.is_active ?? true} className="size-5 accent-[#C6FF45]" /> {t("common.active")}
       </label>

@@ -943,4 +943,6 @@ export const az: Messages = {
   "event.invalid_wallet_qr": "Yanlış müştəri QR-ı",
   "profile.myProtein": "Mənim proteinim",
   "shop.portionsLeftShort": "{n} porsiya qalıb",
+  "adminShop.firstPackage": "Qiymət (ilk paket)",
+  "adminShop.firstPackageHint": "Məsələn, 1 porsiya 6 ₼. 5 və 10 porsiyalıq paketləri yadda saxladıqdan sonra əlavə edə bilərsiniz.",
 };
