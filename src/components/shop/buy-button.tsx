@@ -6,9 +6,7 @@ import { Alert, Button, ButtonLink, Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n/client";
 
-type Target =
-  | { kind: "product"; packageId: string; title: string; subtitle: string; price: string }
-  | { kind: "credits"; packageId: string; title: string; subtitle: string; price: string };
+type Target = { kind: "product"; packageId: string; title: string; subtitle: string; price: string };
 
 /** Opens a confirmation sheet and performs the (test) purchase server-side. */
 export function BuyButton({ target, testMode, children, variant = "primary", className, available = true }: {
@@ -32,8 +30,7 @@ export function BuyButton({ target, testMode, children, variant = "primary", cla
   async function pay() {
     setBusy(true);
     setError(null);
-    const fn = target.kind === "product" ? "purchase_package" : "purchase_credits";
-    const { data, error: rpcError } = await createClient().rpc(fn, { p_package_id: target.packageId, p_request_id: requestId });
+    const { data, error: rpcError } = await createClient().rpc("purchase_package", { p_package_id: target.packageId, p_request_id: requestId });
     setBusy(false);
     const res = data as { ok: boolean; code?: string } | null;
     if (rpcError || !res) return setError(errorText(null));

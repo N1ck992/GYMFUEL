@@ -64,10 +64,11 @@ export function translateNotification(t: I18n["t"], n: { kind: string; title: st
     }
     case "portion_redeemed": {
       const product = after(n.title, "Portion redeemed: ");
-      const m = n.body.match(/(-?\d+) portions left\. Redeemed at (.+)\.$/);
+      const m = n.body.match(/(-?\d+) portions left\. Redeemed at (.+?)\.(?: \+(\d+) points\.)?$/);
+      const body = m ? t("n.portion.body", { n: m[1], venue: m[2] }) : n.body;
       return {
         title: product ? t("n.portion.title", { product }) : n.title,
-        body: m ? t("n.portion.body", { n: m[1], venue: m[2] }) : n.body,
+        body: m?.[3] ? `${body} ${t("staff.pointsEarned", { n: m[3] })}.` : body,
       };
     }
     case "credits_spent": {

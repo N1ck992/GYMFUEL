@@ -105,7 +105,6 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
                 const pr = b.product as unknown as { id: string; name: string };
                 return <li key={pr.id} className="flex justify-between"><span>{pr.name}</span><span className="font-bold text-accent">{b.portions}</span></li>;
               })}
-              <li className="flex justify-between border-t border-line pt-1"><span>{t("wallet.credits")}</span><span className="font-bold">{u.credits_balance}</span></li>
             </ul>
             <form action={grantAction} className="mt-4 space-y-2">
               <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="kind" value="portions" />
@@ -113,14 +112,6 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
               <div className="flex gap-2">
                 <Input name="amount" type="number" placeholder={t("admin.amountPlaceholder")} required aria-label={t("adminShop.portions")} />
                 <Button variant="secondary" className="shrink-0">{t("adminShop.grantPortions")}</Button>
-              </div>
-              <Input name="note" placeholder={t("admin.reason")} maxLength={200} aria-label={t("admin.reason")} />
-            </form>
-            <form action={grantAction} className="mt-4 space-y-2">
-              <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="kind" value="credits" />
-              <div className="flex gap-2">
-                <Input name="amount" type="number" placeholder={t("admin.amountPlaceholder")} required aria-label={t("adminShop.credits")} />
-                <Button variant="secondary" className="shrink-0">{t("adminShop.grantCredits")}</Button>
               </div>
               <Input name="note" placeholder={t("admin.reason")} maxLength={200} aria-label={t("admin.reason")} />
             </form>

@@ -29,6 +29,7 @@ export interface MembershipLevel {
   points_multiplier: number;
   color: string;
   perks: string[];
+  points_per_scan?: number;
   perks_az?: string[];
   perks_en?: string[];
 }

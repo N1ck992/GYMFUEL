@@ -37,17 +37,6 @@ export function VenueForm({ venue }: { venue?: Venue }) {
       <Field label={t("admin.colStatus")} htmlFor="status">
         <Select id="status" name="status" defaultValue={venue?.status ?? "active"}><option value="active">{t("common.active")}</option><option value="disabled">{t("common.disabled")}</option></Select>
       </Field>
-      <details className="group rounded-2xl border border-line-2 bg-bg-2 p-4 md:col-span-2">
-        <summary className="cursor-pointer list-none text-sm font-bold">
-          {t("admin.bonusSection")} <span className="font-normal text-muted">· {t("admin.optional")}</span>
-        </summary>
-        <p className="mt-2 text-xs text-muted">{t("admin.bonusSectionHint")}</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label={t("admin.pointsOverride")} htmlFor="checkin_points_override" hint={t("admin.pointsOverrideHint")} error={fe.checkin_points_override}>
-            <Input id="checkin_points_override" name="checkin_points_override" inputMode="numeric" defaultValue={venue?.checkin_points_override ?? ""} />
-          </Field>
-        </div>
-      </details>
       <div className="md:col-span-2"><Button type="submit" size="lg" disabled={pending}>{pending ? <Spinner /> : venue ? t("admin.saveVenue") : t("admin.createVenue")}</Button></div>
     </form>
   );

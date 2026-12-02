@@ -19,6 +19,22 @@
 - **Visits & bonuses:** when staff scan a member's QR and hand out a portion or charge credits, the visit is recorded automatically (once per venue per cooldown) with bonus points, first-visit bonus and referral activation. Members see visits and bonus rules in `/bonus`; the home screen stays focused on protein.
 - Venues have **ratings and reviews**, **trainers** with their own pages and reviews. Only members who actually visited a venue can review it.
 
+### Points economics (one currency)
+
+Points are the only club currency (credits were retired). They are earned **only for portions the member paid for**, so rewards scale with revenue and can't be farmed.
+
+| | Bronze | Silver | Gold | Elite |
+| --- | --- | --- | --- | --- |
+| Lifetime points to reach | 0 | 100 | 500 | 1000 |
+| Points per portion (`membership_levels.points_per_scan`) | +1 | +2 | +3 | +4 |
+| Value returned at **100 points = 1 portion** | 1% | 2% | 3% | 4% |
+
+- Jar: 74 portions for 190 ₼ → 2.57 ₼ revenue per portion. At 100 points per portion the most a member can ever get back is 4% (Elite), i.e. ≤ 0.10 ₼ per paid portion even if a free portion is valued at the full retail price. The programme stays profitable as long as the gross margin per portion is above 4%.
+- Referral: inviter and friend get 50 points each (= half a portion each) only after the friend has **paid** for an order and taken a portion: at most one portion (≈ 2.57 ₼, ≈ 1.4% of the friend's first 190 ₼ jar) per new paying customer. Fake accounts earn nothing.
+- Points earned on portions that were themselves bought with points add a further ≤ 4% of 4% — negligible.
+- Keep the redemption price at **≥ 100 points per portion**; lowering it to N points multiplies the cost by 100/N (e.g. 50 points → up to 8%). Extending a product's validity should cost points in the same proportion.
+- Admin → Overview shows the points members hold and their value in portions (the programme's liability).
+
 ## Stack
 
 - **Next.js 16** (App Router, Server Components, Server Actions), **React 19**, **TypeScript**, **Tailwind CSS 4**
@@ -85,7 +101,7 @@ To try the full flow on one computer, open `/admin/venues/<id>` and copy the ven
 ## Deploy
 
 1. Create a Supabase project. Easiest: open **SQL Editor → New query**, paste the whole of `supabase/setup.sql` (all migrations + demo data + pg_cron schedule) and click **Run**, once. Alternative with the CLI: `npx supabase link --project-ref <ref>` then `npx supabase db push`, then run `supabase/seed.sql` in the SQL editor.
-   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-009.sql` in order.
+   Projects created from an older `setup.sql` run `supabase/update-002.sql` once instead, then `supabase/update-003.sql` … `update-010.sql` in order.
 2. In Supabase → Authentication → URL configuration, set the **Site URL** to your domain and add `https://<domain>/**` to the redirect URLs.
 3. Optional:
    - Enable the **pg_cron** extension and re-run the last `do $$ … $$` block of `20261128000002_functions.sql` to schedule hourly reward expiry and expiring-soon notifications.

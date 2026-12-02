@@ -22,9 +22,9 @@ export function SettingsForm({ settings: s }: { settings: PlatformSettings }) {
         {state?.error && <Alert>{state.error}</Alert>}
         {state?.message && <Alert tone="success">{state.message}</Alert>}
       </div>
-      {num("checkin_points", t("set.checkinPoints"))}
-      {num("new_venue_bonus_points", t("set.firstVisit"), t("set.firstVisitHint"))}
-      {num("reward_qr_ttl_minutes", t("set.qrTtl"), t("set.qrTtlHint"))}
+      {num("referral_inviter_points", t("set.refInviter"), t("set.refHint"))}
+      {num("referral_invitee_points", t("set.refInvitee"), t("set.refHint"))}
+      <div />
       <Field label={t("set.rule")} htmlFor="checkin_rule">
         <Select id="checkin_rule" name="checkin_rule" defaultValue={s.checkin_rule}>
           <option value="rolling_window">{t("set.ruleRolling")}</option>
@@ -32,17 +32,7 @@ export function SettingsForm({ settings: s }: { settings: PlatformSettings }) {
         </Select>
       </Field>
       {num("checkin_cooldown_hours", t("set.cooldown"), t("set.cooldownHint"))}
-      <div />
-      {num("daily_checkin_limit", t("set.daily"))}
-      {num("weekly_checkin_limit", t("set.weekly"))}
-      <div />
-      <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold">
-        <input type="checkbox" name="gps_enabled" defaultChecked={s.gps_enabled} className="size-5 accent-[#C6FF45]" /> {t("set.gps")}
-      </label>
-      {num("gps_radius_m", t("set.gpsRadius"), t("set.gpsRadiusHint"))}
-      <div />
-      {num("referral_inviter_points", t("set.refInviter"))}
-      {num("referral_invitee_points", t("set.refInvitee"))}
+      {num("reward_qr_ttl_minutes", t("set.qrTtl"), t("set.qrTtlHint"))}
       <div className="md:col-span-3"><Button type="submit" size="lg" disabled={pending}>{pending ? <Spinner /> : t("set.save")}</Button></div>
     </form>
   );
@@ -84,7 +74,7 @@ export function LevelForm({ level: l }: { level: MembershipLevel }) {
       {state?.message && <Alert tone="success">{state.message}</Alert>}
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("set.unlocksAt")} htmlFor={`min_${l.code}`}><Input id={`min_${l.code}`} name="min_points" type="number" min={0} defaultValue={l.min_points} /></Field>
-        <Field label={t("set.multiplier")} htmlFor={`mult_${l.code}`}><Input id={`mult_${l.code}`} name="points_multiplier" type="number" step="0.05" min={0.5} max={5} defaultValue={l.points_multiplier} /></Field>
+        <Field label={t("set.pointsPerScan")} htmlFor={`pps_${l.code}`}><Input id={`pps_${l.code}`} name="points_per_scan" type="number" min={0} max={100} defaultValue={l.points_per_scan ?? 1} /></Field>
       </div>
       <Field label={t("set.perks")} htmlFor={`perks_${l.code}`}><Textarea id={`perks_${l.code}`} name="perks" defaultValue={l.perks.join("\n")} /></Field>
       <details className="rounded-xl border border-line-2 p-3">

@@ -48,12 +48,12 @@ export function WalletQr({ firstName }: { firstName: string }) {
     const timer = setInterval(async () => {
       if (document.hidden) return;
       const { data } = await supabase.from("notifications").select("id, kind, title")
-        .in("kind", ["portion_redeemed", "credits_spent"]).order("created_at", { ascending: false }).limit(1);
+        .eq("kind", "portion_redeemed").order("created_at", { ascending: false }).limit(1);
       const latest = data?.[0] ?? null;
       if (lastSeen.current === undefined) { lastSeen.current = latest?.id ?? null; return; }
       if (latest && latest.id !== lastSeen.current) {
         lastSeen.current = latest.id;
-        setFlash(latest.kind === "portion_redeemed" ? t("wallet.flashPortion") : t("wallet.flashCredits"));
+        setFlash(t("wallet.flashPortion"));
         try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
         router.refresh();
         setTimeout(() => setFlash(null), 4000);

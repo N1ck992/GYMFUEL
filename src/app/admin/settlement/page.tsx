@@ -9,7 +9,7 @@ export async function generateMetadata() {
 }
 export const dynamic = "force-dynamic";
 
-type Row = { id: string; name: string; portions: number; credits: number; credit_ops: number; by_product: { product: string; portions: number }[] };
+type Row = { id: string; name: string; portions: number; by_product: { product: string; portions: number }[] };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export default async function SettlementPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
@@ -22,10 +22,10 @@ export default async function SettlementPage({ searchParams }: { searchParams: P
   const to = /^\d{4}-\d{2}-\d{2}$/.test(sp.to ?? "") ? sp.to! : iso(today);
   const { data } = await supabase.rpc("admin_settlement", { p_from: from, p_to: to });
   const rows = ((data?.venues ?? []) as Row[]);
-  const totals = rows.reduce((a, r) => ({ portions: a.portions + Number(r.portions), credits: a.credits + Number(r.credits) }), { portions: 0, credits: 0 });
+  const totals = rows.reduce((a, r) => ({ portions: a.portions + Number(r.portions) }), { portions: 0 });
   const csv = [
-    [t("admin.colVenue"), t("adminShop.portionsGiven"), t("adminShop.byProduct"), t("adminShop.creditsSpent"), t("adminShop.creditOps")],
-    ...rows.map((r) => [r.name, r.portions, r.by_product.map((b) => `${b.product}: ${b.portions}`).join("; "), r.credits, r.credit_ops]),
+    [t("admin.colVenue"), t("adminShop.portionsGiven"), t("adminShop.byProduct")],
+    ...rows.map((r) => [r.name, r.portions, r.by_product.map((b) => `${b.product}: ${b.portions}`).join("; ")]),
   ];
 
   return (
@@ -39,16 +39,13 @@ export default async function SettlementPage({ searchParams }: { searchParams: P
       </form>
       <div className="mb-6 grid grid-cols-2 gap-3 md:max-w-lg">
         <Stat label={t("adminShop.portionsGiven")} value={totals.portions} accent />
-        <Stat label={t("adminShop.creditsSpent")} value={totals.credits} />
       </div>
-      <Table head={[t("admin.colVenue"), t("adminShop.portionsGiven"), t("adminShop.byProduct"), t("adminShop.creditsSpent"), t("adminShop.creditOps")]} empty={!rows.length}>
+      <Table head={[t("admin.colVenue"), t("adminShop.portionsGiven"), t("adminShop.byProduct")]} empty={!rows.length}>
         {rows.map((r) => (
           <tr key={r.id}>
             <Td className="font-semibold">{r.name}</Td>
             <Td className="font-display text-lg font-black tabular-nums text-accent">{r.portions}</Td>
             <Td className="text-muted">{r.by_product.length ? r.by_product.map((b) => `${b.product}: ${b.portions}`).join(" · ") : "—"}</Td>
-            <Td className="tabular-nums">{r.credits}</Td>
-            <Td className="tabular-nums">{r.credit_ops}</Td>
           </tr>
         ))}
       </Table>

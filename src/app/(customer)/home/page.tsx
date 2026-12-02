@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Coins, QrCode, ShoppingBag, Sparkles } from "lucide-react";
+import { ChevronRight, QrCode, ShoppingBag, Sparkles } from "lucide-react";
 import { LevelBadge } from "@/components/brand";
 import { NearbyVenues } from "@/components/customer/venue-list";
 import { ProteinShelf } from "@/components/shop/protein-shelf";
@@ -37,10 +37,11 @@ export default async function HomePage() {
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{t("home.portions")}</p>
             <p className="font-display text-5xl font-black tabular-nums text-accent">{totalPortions}</p>
           </div>
-          <div className="border-l border-line p-5">
-            <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted"><Coins className="size-3.5" />{t("wallet.credits")}</p>
-            <p className="font-display text-5xl font-black tabular-nums">{number(profile.credits_balance)}</p>
-          </div>
+          <Link href="/bonus" className="border-l border-line p-5">
+            <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted"><Sparkles className="size-3.5" />{t("profile.points")}</p>
+            <p className="font-display text-5xl font-black tabular-nums">{number(profile.points_balance)}</p>
+            <div className="mt-1 flex items-center gap-1"><LevelBadge name={lvl.current.name} color={lvl.current.color} /><ChevronRight className="size-4 text-muted" /></div>
+          </Link>
         </div>
         {wallet.length > 0 && (
           <div className="px-5 pb-4">
@@ -56,14 +57,6 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
-
-      <Link href="/bonus" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm active:scale-[0.99]">
-        <Sparkles className="size-5 text-accent" />
-        <span className="flex-1 font-semibold">{t("bonus.homeLink")}</span>
-        <span className="font-bold tabular-nums text-accent">{t("bonus.pts", { n: number(profile.points_balance) })}</span>
-        <LevelBadge name={lvl.current.name} color={lvl.current.color} />
-        <ChevronRight className="size-4 text-muted" />
-      </Link>
 
       <section>
         <SectionTitle action={<Link href="/discover" className="text-xs font-bold uppercase tracking-wider text-accent">{t("common.seeAll")}</Link>}>

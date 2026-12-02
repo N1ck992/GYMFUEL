@@ -5,11 +5,11 @@
 
 insert into public.platform_settings (id) values (true) on conflict (id) do nothing;
 
-insert into public.membership_levels (code, name, min_points, points_multiplier, color, perks, perks_az, perks_en) values
-  ('bronze', 'Bronze', 0,    1.00, '#C98B5A', array['Баллы за каждый визит в заведение-партнёр'], array['Hər tərəfdaş məkana ziyarətə görə xal'], array['Points for every visit to a partner venue']),
-  ('silver', 'Silver', 100,  1.10, '#C9D1D6', array['+10% баллов за каждый визит', 'Предложения только для Silver'], array['Hər ziyarətə +10% xal', 'Yalnız Silver üçün təkliflər'], array['+10% points on every visit', 'Silver-only offers']),
-  ('gold',   'Gold',   500,  1.25, '#F2C14E', array['+25% баллов за каждый визит', 'Эксклюзивные награды', 'Ранний доступ к акциям'], array['Hər ziyarətə +25% xal', 'Eksklüziv mükafatlar', 'Aksiyalara erkən giriş'], array['+25% points on every visit', 'Exclusive rewards', 'Early access to campaigns']),
-  ('elite',  'Elite',  1000, 1.50, '#C6FF45', array['+50% баллов за каждый визит', 'Награды только для Elite', 'Первый доступ ко всем новинкам'], array['Hər ziyarətə +50% xal', 'Yalnız Elite üçün mükafatlar', 'Bütün yeniliklərə ilk giriş'], array['+50% points on every visit', 'Elite-only rewards', 'First access to every drop'])
+insert into public.membership_levels (code, name, min_points, points_multiplier, points_per_scan, color, perks, perks_az, perks_en) values
+  ('bronze', 'Bronze', 0,    1.00, 1, '#C98B5A', array['+1 балл за каждую порцию'], array['Hər porsiyaya +1 xal'], array['+1 point for every portion']),
+  ('silver', 'Silver', 100,  1.10, 2, '#C9D1D6', array['+2 балла за каждую порцию', 'Предложения только для Silver'], array['Hər porsiyaya +2 xal', 'Yalnız Silver üçün təkliflər'], array['+2 points for every portion', 'Silver-only offers']),
+  ('gold',   'Gold',   500,  1.25, 3, '#F2C14E', array['+3 балла за каждую порцию', 'Эксклюзивные награды', 'Ранний доступ к акциям'], array['Hər porsiyaya +3 xal', 'Eksklüziv mükafatlar', 'Aksiyalara erkən giriş'], array['+3 points for every portion', 'Exclusive rewards', 'Early access to campaigns']),
+  ('elite',  'Elite',  1000, 1.50, 4, '#C6FF45', array['+4 балла за каждую порцию', 'Награды только для Elite', 'Первый доступ ко всем новинкам'], array['Hər porsiyaya +4 xal', 'Yalnız Elite üçün mükafatlar', 'Bütün yeniliklərə ilk giriş'], array['+4 points for every portion', 'Elite-only rewards', 'First access to every drop'])
 on conflict (code) do nothing;
 
 -- Demo venues (Baku). Their QR codes are generated automatically by trigger.

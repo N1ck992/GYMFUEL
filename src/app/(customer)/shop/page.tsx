@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ChevronRight, Coins, MapPin } from "lucide-react";
+import { ChevronRight, MapPin } from "lucide-react";
 import { BuyButton } from "@/components/shop/buy-button";
 import { ProductImage } from "@/components/shop/product-image";
-import { Badge, Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
+import { Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { formatAzn, getCatalog, jarsInPackage } from "@/lib/commerce";
 import { getI18n } from "@/i18n/server";
@@ -14,7 +14,7 @@ export async function generateMetadata() {
 export default async function ShopPage() {
   const { supabase } = await requireUser("/shop");
   const { t } = await getI18n();
-  const [{ products, creditPackages }, { data: settings }, { count: venueCount }] = await Promise.all([
+  const [{ products }, { data: settings }, { count: venueCount }] = await Promise.all([
     getCatalog(supabase),
     supabase.from("platform_settings").select("test_payments_enabled").single(),
     supabase.from("venues").select("id", { count: "exact", head: true }).eq("status", "active"),
@@ -75,23 +75,6 @@ export default async function ShopPage() {
         ))}
       </section>
 
-      {creditPackages.length > 0 && (
-        <section className="space-y-3">
-          <SectionTitle>{t("shop.credits")}</SectionTitle>
-          <p className="-mt-1 text-sm text-muted">{t("shop.creditsBody")}</p>
-          <div className="grid grid-cols-3 gap-2">
-            {creditPackages.map((c) => (
-              <BuyButton key={c.id} available={canBuy} testMode={testMode} variant="secondary" className="h-auto flex-col gap-1 py-4 normal-case"
-                target={{ kind: "credits", packageId: c.id, title: t("shop.creditsN", { n: c.credits + c.bonus_credits }), subtitle: c.bonus_credits ? t("shop.bonusIncluded", { n: c.bonus_credits }) : t("shop.creditsBody"), price: formatAzn(c.price_azn) }}>
-                <Coins className="size-5 text-accent" />
-                <span className="font-display text-xl font-black text-text">{c.credits}</span>
-                {c.bonus_credits > 0 && <Badge tone="accent">+{c.bonus_credits}</Badge>}
-                <span className="text-sm font-semibold text-muted">{formatAzn(c.price_azn)}</span>
-              </BuyButton>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

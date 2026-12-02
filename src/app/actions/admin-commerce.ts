@@ -85,43 +85,13 @@ export async function deletePackageAction(formData: FormData) {
   revalidatePath(`/admin/products/${productId}`);
 }
 
-export async function saveCreditPackageAction(formData: FormData) {
-  const { supabase } = await admin();
-  const parsed = z.object({
-    credits: z.coerce.number().int().min(1).max(100000),
-    bonus_credits: z.coerce.number().int().min(0).max(100000),
-    price_azn: money,
-    label: z.string().trim().max(60).default(""),
-    is_active: bool,
-    sort_order: z.coerce.number().int().min(0).max(1000).default(0),
-  }).safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
-  const id = String(formData.get("id") ?? "");
-  if (id) await supabase.from("credit_packages").update(parsed.data).eq("id", id);
-  else await supabase.from("credit_packages").insert(parsed.data);
-  revalidatePath("/admin/products");
-}
-
-export async function deleteCreditPackageAction(formData: FormData) {
-  const { supabase } = await admin();
-  const id = String(formData.get("id"));
-  const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("credit_package_id", id);
-  if (count) await supabase.from("credit_packages").update({ is_active: false }).eq("id", id);
-  else await supabase.from("credit_packages").delete().eq("id", id);
-  revalidatePath("/admin/products");
-}
-
 export async function grantAction(formData: FormData) {
   const { supabase } = await admin();
   const userId = String(formData.get("user_id"));
   const amount = Number(formData.get("amount"));
   const note = String(formData.get("note") ?? "");
   if (!Number.isInteger(amount) || amount === 0) return;
-  if (formData.get("kind") === "credits") {
-    await supabase.rpc("admin_grant_credits", { p_user: userId, p_amount: amount, p_note: note });
-  } else {
-    await supabase.rpc("admin_grant_portions", { p_user: userId, p_product: String(formData.get("product_id")), p_amount: amount, p_note: note });
-  }
+  await supabase.rpc("admin_grant_portions", { p_user: userId, p_product: String(formData.get("product_id")), p_amount: amount, p_note: note });
   revalidatePath(`/admin/users/${userId}`);
 }
 

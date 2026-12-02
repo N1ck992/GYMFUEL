@@ -11,7 +11,7 @@ import { getCatalog, productAvailableAt } from "@/lib/commerce";
 import type { Review, Trainer } from "@/lib/types";
 import { ButtonLink, Card, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { getVenuesWithPromos } from "@/lib/data";
+import { getLevels, getVenuesWithPromos, levelInfo } from "@/lib/data";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -25,8 +25,8 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
   const { venues, campaigns, rewards } = await getVenuesWithPromos(supabase);
   const venue = venues.find((v) => v.id === id);
   if (!venue) notFound();
-  const [{ data: settings }, { data: trainers }, { data: reviews }, { data: canReview }, { products }, { data: balances }] = await Promise.all([
-    supabase.from("platform_settings").select("checkin_points, checkin_cooldown_hours, checkin_rule").single(),
+  const [levels, { data: trainers }, { data: reviews }, { data: canReview }, { products }, { data: balances }] = await Promise.all([
+    getLevels(supabase),
     supabase.from("trainers").select("*").eq("venue_id", venue.id).eq("is_active", true).order("sort_order").order("name"),
     supabase.rpc("get_venue_reviews", { p_venue_id: venue.id, p_limit: 30 }),
     supabase.rpc("can_review_venue", { p_venue: venue.id }),
@@ -41,7 +41,7 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
       ? r.campaign_id ? venueCampaigns.some((c) => c.id === r.campaign_id) : r.venue_id === venue.id
       : r.venue_id === venue.id,
   );
-  const points = venue.checkin_points_override ?? settings?.checkin_points ?? 10;
+  const points = levelInfo(profile, levels).current.points_per_scan ?? 1;
   const mapUrl = venue.latitude != null && venue.longitude != null
     ? `https://www.google.com/maps/search/?api=1&query=${venue.latitude},${venue.longitude}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.address}, ${venue.city}`)}`;
@@ -131,9 +131,6 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
             <li><span className="mr-2 font-display font-black text-accent">02</span>{t("venue.step2")}</li>
             <li><span className="mr-2 font-display font-black text-accent">03</span>{t("venue.step3", { n: points })}</li>
           </ol>
-          <p className="mt-4 text-xs text-muted">
-            {settings?.checkin_rule === "calendar_day" ? t("venue.rulePerDay") : t("venue.rulePerHours", { n: settings?.checkin_cooldown_hours ?? 24 })}
-          </p>
           <ButtonLink href="/wallet" size="lg" className="mt-5 w-full"><QrCode className="size-5" /> {t("nav.myQr")}</ButtonLink>
         </Card>
       </section>

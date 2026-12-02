@@ -17,14 +17,15 @@ export default async function AdminOverview() {
   const { supabase } = await requireRole(["super_admin"], "/admin");
   const i18n = await getI18n();
   const { t, number } = i18n;
-  const [{ data }, { data: salesData }] = await Promise.all([
+  const [{ data }, { data: salesData }, { data: pointRows }] = await Promise.all([
     supabase.rpc("admin_overview", { p_days: 30 }),
     supabase.rpc("admin_sales_overview", { p_days: 30 }),
+    supabase.from("profiles").select("points_balance").gt("points_balance", 0),
   ]);
+  const pointsOutstanding = (pointRows ?? []).reduce((sum, r) => sum + Number(r.points_balance), 0);
   const o = data as Overview;
   const sales = salesData as {
     revenue: number; orders: number; buyers: number; portions_sold: number; portions_redeemed: number; portions_outstanding: number;
-    credits_sold: number; credits_spent: number; credits_outstanding: number;
     series: { day: string; revenue: number; portions: number }[];
     top_products: { id: string; name: string; sold: number; redeemed: number; revenue: number }[];
   } | null;
@@ -43,7 +44,7 @@ export default async function AdminOverview() {
             <Stat label={t("adminShop.revenue")} value={formatAzn(Number(sales.revenue))} hint={t("adminShop.ordersBuyers", { orders: sales.orders, buyers: sales.buyers })} accent />
             <Stat label={t("adminShop.portionsSold")} value={number(sales.portions_sold)} hint={t("adminShop.redeemedN", { n: sales.portions_redeemed })} />
             <Stat label={t("adminShop.portionsOutstanding")} value={number(sales.portions_outstanding)} />
-            <Stat label={t("adminShop.creditsSoldSpent")} value={`${number(sales.credits_sold)} / ${number(sales.credits_spent)}`} hint={t("adminShop.outstandingN", { n: sales.credits_outstanding })} />
+            <Stat label={t("adminShop.pointsOutstanding")} value={number(pointsOutstanding)} hint={t("adminShop.pointsOutstandingHint", { n: number(Math.floor(pointsOutstanding / 100)) })} />
           </div>
           <div className="mb-8 grid gap-4 lg:grid-cols-2">
             <Card className="p-5">

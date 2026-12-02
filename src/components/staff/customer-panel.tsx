@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, Coins, CupSoda, Minus, ScanLine, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, CupSoda, Minus, ScanLine, XCircle } from "lucide-react";
 import { clsx } from "clsx";
 import { Avatar } from "@/components/brand";
-import { Alert, Button, ButtonLink, Card, Input, Skeleton, Spinner } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, Skeleton, Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n/client";
 
@@ -13,9 +13,7 @@ type Lookup = {
   status: "VALID" | "INVALID" | "QR_EXPIRED" | "SUSPENDED";
   token?: string;
   customer_first_name?: string; customer_last_initial?: string; avatar_url?: string | null;
-  credits_balance?: number;
   products?: { product_id: string; name: string; portions: number; available_here: boolean }[];
-  items?: { id: string; name: string; price_credits: number }[];
 };
 
 function feedback() {
@@ -36,7 +34,7 @@ function feedback() {
   } catch { /* ignore */ }
 }
 
-/** Bartender view after scanning a member's QR: hand out portions or charge credits. */
+/** Bartender view after scanning a member's QR: hand out portions (the member earns points by level). */
 export function CustomerPanel({ code, venueId }: { code: string; venueId: string }) {
   const { t, error: errorText } = useI18n();
   const router = useRouter();
@@ -45,8 +43,6 @@ export function CustomerPanel({ code, venueId }: { code: string; venueId: string
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
   const requestIds = useRef(new Map<string, string>());
 
   // One request id per intended action; reused on retries so a double tap can't charge twice.
@@ -88,28 +84,10 @@ export function CustomerPanel({ code, venueId }: { code: string; venueId: string
       p_token: data.token, p_venue_id: venueId, p_product_id: productId, p_request_id: requestId(key),
     });
     setBusy(null);
-    const r = res as { ok: boolean; code?: string; portions_left?: number } | null;
+    const r = res as { ok: boolean; code?: string; portions_left?: number; points?: number } | null;
     if (!r?.ok) return setError(errorText(r?.code));
     feedback();
-    setDone(t("staff.portionGiven", { product: name, n: r.portions_left ?? 0 }));
-    void load();
-  }
-
-  async function charge(value: number, label: string) {
-    if (!data?.token || !Number.isInteger(value) || value < 1) return setError(errorText("INVALID_AMOUNT"));
-    const key = `c:${value}:${label}:${data.credits_balance}`;
-    setBusy(key);
-    setError(null);
-    const { data: res } = await supabase.rpc("staff_charge_credits", {
-      p_token: data.token, p_venue_id: venueId, p_amount: value, p_note: label, p_request_id: requestId(key),
-    });
-    setBusy(null);
-    const r = res as { ok: boolean; code?: string; credits_left?: number } | null;
-    if (!r?.ok) return setError(errorText(r?.code));
-    feedback();
-    setDone(t("staff.creditsCharged", { n: value, left: r.credits_left ?? 0 }));
-    setAmount("");
-    setNote("");
+    setDone(t("staff.portionGiven", { product: name, n: r.portions_left ?? 0 }) + (r.points ? ` · ${t("staff.pointsEarned", { n: r.points })}` : ""));
     void load();
   }
 
@@ -147,10 +125,6 @@ export function CustomerPanel({ code, venueId }: { code: string; venueId: string
           <p className="text-[11px] font-bold uppercase tracking-wider text-success">{t("redeem.valid")}</p>
           <p className="truncate font-display text-3xl font-black uppercase leading-none">{data.customer_first_name} {data.customer_last_initial ? `${data.customer_last_initial}.` : ""}</p>
         </div>
-        <div className="text-right">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{t("wallet.credits")}</p>
-          <p className="font-display text-2xl font-black tabular-nums">{data.credits_balance}</p>
-        </div>
       </Card>
 
       {done && (
@@ -186,37 +160,6 @@ export function CustomerPanel({ code, venueId }: { code: string; venueId: string
         {elsewhere.length > 0 && (
           <p className="mt-2 text-xs text-muted">{t("staff.notHere", { list: elsewhere.map((p) => `${p.name} ×${p.portions}`).join(", ") })}</p>
         )}
-      </section>
-
-      <section>
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-muted">{t("staff.chargeCredits")}</p>
-        {(data.items ?? []).length > 0 && (
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            {(data.items ?? []).map((it) => {
-              const key = `c:${it.price_credits}:${it.name}:${data.credits_balance}`;
-              return (
-                <button key={it.id} disabled={!!busy || (data.credits_balance ?? 0) < it.price_credits}
-                  onClick={() => charge(it.price_credits, it.name)}
-                  className="flex flex-col items-start rounded-2xl border border-line-2 bg-card p-3 text-left transition active:scale-[0.98] disabled:opacity-40">
-                  <span className="text-sm font-semibold">{it.name}</span>
-                  <span className="mt-1 inline-flex items-center gap-1 font-display text-lg font-black text-accent">
-                    {busy === key ? <Spinner className="size-4" /> : <Coins className="size-4" />}{it.price_credits}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <Card className="space-y-2 p-3">
-          <div className="flex gap-2">
-            <Input inputMode="numeric" placeholder={t("staff.amountCredits")} value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label={t("staff.amountCredits")} />
-            <Button className="shrink-0" disabled={!!busy || !amount} onClick={() => charge(Number(amount), note.trim())}>
-              {busy?.startsWith(`c:${amount}:${note.trim()}:`) ? <Spinner /> : t("staff.charge")}
-            </Button>
-          </div>
-          <Input placeholder={t("staff.whatFor")} value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} aria-label={t("staff.whatFor")} />
-        </Card>
       </section>
 
       <ButtonLink href="/staff/scan" size="lg" variant="secondary" className="w-full"><ScanLine className="size-5" /> {t("redeem.scanNext")}</ButtonLink>

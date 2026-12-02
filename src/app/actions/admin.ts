@@ -49,7 +49,6 @@ const venueSchema = z.object({
   latitude: optNum(z.number().min(-90).max(90)),
   longitude: optNum(z.number().min(-180).max(180)),
   status: z.enum(["active", "disabled"]),
-  checkin_points_override: optNum(z.number().int().min(0).max(10000)),
 });
 
 export async function saveVenueAction(_: FormState, formData: FormData): Promise<FormState> {
@@ -222,14 +221,8 @@ export async function removeStaffAction(formData: FormData) {
 
 // ---------------------------------------------------------------- Settings
 const settingsSchema = z.object({
-  checkin_points: z.coerce.number().int().min(0).max(10000),
-  new_venue_bonus_points: z.coerce.number().int().min(0).max(10000),
   checkin_rule: z.enum(["rolling_window", "calendar_day"]),
   checkin_cooldown_hours: z.coerce.number().int().min(0).max(720),
-  daily_checkin_limit: z.coerce.number().int().min(1).max(100),
-  weekly_checkin_limit: z.coerce.number().int().min(1).max(500),
-  gps_enabled: bool,
-  gps_radius_m: z.coerce.number().int().min(25).max(50000),
   referral_inviter_points: z.coerce.number().int().min(0).max(10000),
   referral_invitee_points: z.coerce.number().int().min(0).max(10000),
   reward_qr_ttl_minutes: z.coerce.number().int().min(1).max(1440),
@@ -250,7 +243,7 @@ const levelSchema = z.object({
   code: z.string().regex(/^[a-z_]{2,24}$/),
   name: z.string().trim().min(1).max(30),
   min_points: z.coerce.number().int().min(0),
-  points_multiplier: z.coerce.number().min(0.5).max(5),
+  points_per_scan: z.coerce.number().int().min(0).max(100),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   perks: lines,
   perks_az: lines,

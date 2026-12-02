@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Coins, CupSoda, Plus, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronRight, CupSoda, Plus, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 import { clsx } from "clsx";
 import { WalletQr } from "@/components/shop/wallet-qr";
 import { ProteinShelf } from "@/components/shop/protein-shelf";
-import { ButtonLink, Card, EmptyState, SectionTitle } from "@/components/ui";
+import { ButtonLink, EmptyState, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { getLevels, levelInfo } from "@/lib/data";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -14,10 +15,10 @@ export async function generateMetadata() {
 export default async function WalletPage() {
   const { supabase, profile } = await requireUser("/wallet");
   const { t, dateTime, number } = await getI18n();
-  const [{ data: balances }, { data: portionTx }, { data: creditTx }] = await Promise.all([
+  const [levels, { data: balances }, { data: portionTx }] = await Promise.all([
+    getLevels(supabase),
     supabase.from("product_balances").select("portions, product:products(id, name, image_url, jar_portions, available_all_venues)").eq("user_id", profile.id).gt("portions", 0),
     supabase.from("portion_transactions").select("id, amount, kind, created_at, product:products(name), venue:venues(name)").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(20),
-    supabase.from("credit_transactions").select("id, amount, kind, note, created_at, venue:venues(name)").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(20),
   ]);
   const items = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null; jar_portions: number | null } }));
   const history = [
@@ -26,11 +27,8 @@ export default async function WalletPage() {
       label: (x.product as unknown as { name: string } | null)?.name ?? "",
       venue: (x.venue as unknown as { name: string } | null)?.name,
     })),
-    ...(creditTx ?? []).map((x) => ({
-      id: x.id, at: x.created_at, amount: x.amount, unit: "credit" as const, kind: x.kind,
-      label: x.note, venue: (x.venue as unknown as { name: string } | null)?.name,
-    })),
-  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25);
+  ].slice(0, 25);
+  const lvl = levelInfo(profile, levels);
 
   return (
     <div className="space-y-6">
@@ -43,16 +41,15 @@ export default async function WalletPage() {
             <ProteinShelf items={items.map((it) => ({ id: it.product.id, name: it.product.name, image_url: it.product.image_url, jar_portions: it.product.jar_portions, portions: it.portions }))} />
           </div>
         )}
-        <Card className="divide-y divide-line">
-          <div className="flex items-center gap-3 p-4">
-            <div className="grid size-11 place-items-center rounded-xl bg-warning/12 text-warning"><Coins className="size-5" /></div>
-            <div className="flex-1">
-              <p className="font-semibold">{t("wallet.credits")}</p>
-              <p className="text-xs text-muted">{t("wallet.creditsHint")}</p>
-            </div>
-            <span className="font-display text-2xl font-black tabular-nums">{number(profile.credits_balance)}</span>
+        <Link href="/bonus" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-card p-4">
+          <div className="grid size-11 place-items-center rounded-xl bg-accent/12 text-accent"><Sparkles className="size-5" /></div>
+          <div className="flex-1">
+            <p className="font-semibold">{t("bonus.title")}</p>
+            <p className="text-xs text-muted">{t("wallet.pointsHint", { level: lvl.current.name, n: lvl.current.points_per_scan ?? 1 })}</p>
           </div>
-        </Card>
+          <span className="font-display text-2xl font-black tabular-nums text-accent">{number(profile.points_balance)}</span>
+          <ChevronRight className="size-4 text-muted" />
+        </Link>
         {items.length === 0 && (
           <div className="mt-3">
             <EmptyState icon={<CupSoda className="size-7" />} title={t("wallet.emptyTitle")} body={t("wallet.emptyBody")}
@@ -72,14 +69,12 @@ export default async function WalletPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">
-                    {h.unit === "portion"
-                      ? h.kind === "redeem" ? t("wallet.txRedeemed", { product: h.label }) : h.kind === "purchase" ? t("wallet.txBought", { product: h.label }) : h.label
-                      : h.kind === "spend" ? (h.label || t("wallet.txSpent")) : h.kind === "purchase" ? t("wallet.txTopUp") : (h.label || t("ledger.adjustment"))}
+                    {h.kind === "redeem" ? t("wallet.txRedeemed", { product: h.label }) : h.kind === "purchase" ? t("wallet.txBought", { product: h.label }) : h.label}
                   </p>
                   <p className="truncate text-xs text-muted">{dateTime(h.at)}{h.venue ? ` · ${h.venue}` : ""}</p>
                 </div>
                 <span className={clsx("shrink-0 font-display font-black tabular-nums", h.amount > 0 ? "text-accent" : "text-text")}>
-                  {h.amount > 0 ? "+" : ""}{h.amount} {h.unit === "portion" ? t("wallet.portionShort") : t("wallet.creditShort")}
+                  {h.amount > 0 ? "+" : ""}{h.amount} {t("wallet.portionShort")}
                 </span>
               </li>
             ))}

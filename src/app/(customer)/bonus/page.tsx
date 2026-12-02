@@ -15,14 +15,14 @@ export default async function BonusPage() {
   const { t, number, date, locale } = await getI18n();
   const [levels, { data: settings }, { data: visits }] = await Promise.all([
     getLevels(supabase),
-    supabase.from("platform_settings").select("checkin_points, new_venue_bonus_points, checkin_cooldown_hours, checkin_rule").single(),
+    supabase.from("platform_settings").select("referral_inviter_points, referral_invitee_points").single(),
     supabase.from("check_ins").select("id, created_at, points_earned, venue:venues(id, name)")
       .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(30),
   ]);
   const lvl = levelInfo(profile, levels);
   const perks = levelPerks(lvl.current, locale);
-  const perVisit = settings?.checkin_points ?? 10;
-  const firstBonus = settings?.new_venue_bonus_points ?? 0;
+  const ladder = levels.map((l) => `${l.name} +${l.points_per_scan ?? 1}`).join(" · ");
+  const refPoints = Math.min(settings?.referral_inviter_points ?? 0, settings?.referral_invitee_points ?? 0);
 
   return (
     <div className="space-y-6">
@@ -40,7 +40,8 @@ export default async function BonusPage() {
           <div className="h-1.5 overflow-hidden rounded-full bg-bg-2" role="progressbar" aria-valuenow={Math.round(lvl.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={t("home.progress")}>
             <div className="h-full rounded-full bg-accent" style={{ width: `${lvl.progress * 100}%` }} />
           </div>
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-3 text-sm font-semibold">{t("bonus.yourRate", { level: lvl.current.name, n: lvl.current.points_per_scan ?? 1 })}</p>
+          <p className="mt-1 text-xs text-muted">
             {lvl.next ? t("home.toNext", { n: number(lvl.toNext), level: lvl.next.name.toUpperCase() }) : t("home.topLevel")}
           </p>
           <div className="mt-4 grid grid-cols-4 gap-2">
@@ -65,8 +66,8 @@ export default async function BonusPage() {
           <ol className="space-y-3 text-sm">
             {[
               t("bonus.how1"),
-              t("bonus.how2", { n: perVisit }),
-              ...(firstBonus > 0 ? [t("bonus.how3", { n: firstBonus })] : []),
+              t("bonus.how2", { list: ladder }),
+              ...(refPoints > 0 ? [t("bonus.how3", { n: refPoints })] : []),
               t("bonus.how4"),
             ].map((line, i) => (
               <li key={i} className="flex gap-3">
@@ -75,9 +76,6 @@ export default async function BonusPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-xs text-muted">
-            {settings?.checkin_rule === "calendar_day" ? t("venue.rulePerDay") : t("venue.rulePerHours", { n: settings?.checkin_cooldown_hours ?? 24 })}
-          </p>
         </Card>
       </section>
 
