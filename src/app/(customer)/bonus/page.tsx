@@ -26,7 +26,7 @@ export default async function BonusPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow={t("bonus.intro")} title={t("bonus.title")} />
+      <PageTitle title={t("bonus.title")} />
 
       <section className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-card">
         <div className="flex items-start justify-between p-5 pb-4">

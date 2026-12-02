@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Building2, Gift, LayoutDashboard, Megaphone, MapPin, MessageSquareText, Receipt, Scale, Settings, ShieldAlert, ShoppingBag, Ticket, UserCog, Users } from "lucide-react";
+import { BarChart3, LifeBuoy, Building2, Gift, LayoutDashboard, Megaphone, MapPin, MessageSquareText, Receipt, Scale, Settings, ShieldAlert, ShoppingBag, Ticket, UserCog, Users } from "lucide-react";
 import { clsx } from "clsx";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
@@ -12,6 +12,7 @@ const items: { href: string; label: MessageKey; icon: typeof Users; exact?: bool
   { href: "/admin/products", label: "adminNav.products", icon: ShoppingBag },
   { href: "/admin/orders", label: "adminNav.orders", icon: Receipt },
   { href: "/admin/settlement", label: "adminNav.settlement", icon: Scale },
+  { href: "/admin/support", label: "adminNav.support", icon: LifeBuoy },
   { href: "/admin/reviews", label: "adminNav.reviews", icon: MessageSquareText },
   { href: "/admin/users", label: "adminNav.users", icon: Users },
   { href: "/admin/rewards", label: "nav.rewards", icon: Gift },

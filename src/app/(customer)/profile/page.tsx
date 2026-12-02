@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ChevronRight, LayoutDashboard, LogOut, MapPin, Pencil, Sparkles, UserPlus, Wallet } from "lucide-react";
+import { Bell, ChevronRight, LifeBuoy, LayoutDashboard, LogOut, MapPin, Pencil, Sparkles, UserPlus, Wallet } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, LevelBadge } from "@/components/brand";
 import { ButtonLink, Card, SectionTitle } from "@/components/ui";
@@ -15,8 +15,9 @@ export async function generateMetadata() {
 export default async function ProfilePage() {
   const { supabase, profile } = await requireUser("/profile");
   const { t, date } = await getI18n();
-  const [levels, { data: recent }] = await Promise.all([
+  const [levels, { data: support }, { data: recent }] = await Promise.all([
     getLevels(supabase),
+    supabase.from("support_threads").select("user_unread").eq("user_id", profile.id).maybeSingle(),
     supabase.from("check_ins").select("id, created_at, venue:venues(id, name)")
       .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(3),
   ]);
@@ -34,6 +35,7 @@ export default async function ProfilePage() {
     { href: "/profile/edit", label: t("profile.edit"), icon: Pencil },
     { href: "/invite", label: t("invite.title"), icon: UserPlus },
     { href: "/notifications", label: t("nav.notifications"), icon: Bell },
+    { href: "/support", label: t("support.title"), icon: LifeBuoy, badge: support?.user_unread ? t("support.newReply") : undefined },
     ...(profile.role === "super_admin" ? [{ href: "/admin", label: t("profile.adminDashboard"), icon: LayoutDashboard }] : []),
   ];
 
@@ -83,9 +85,11 @@ export default async function ProfilePage() {
           <p className="text-muted">{t("f.email")}</p><p className="font-semibold">{profile.email}</p>
           <p className="mt-3 text-muted">{t("f.phone")}</p><p className="font-semibold">{profile.phone ?? "—"}</p>
         </div>
-        {links.map(({ href, label, icon: Icon }) => (
+        {links.map(({ href, label, icon: Icon, ...rest }) => (
           <Link key={href} href={href} className="flex items-center gap-3 p-4 font-semibold">
-            <Icon className="size-5 text-accent" /> <span className="flex-1">{label}</span> <ChevronRight className="size-4 text-muted" />
+            <Icon className="size-5 text-accent" /> <span className="flex-1">{label}</span>
+            {"badge" in rest && rest.badge && <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-accent-ink">{rest.badge}</span>}
+            <ChevronRight className="size-4 text-muted" />
           </Link>
         ))}
         <form action={logoutAction}>

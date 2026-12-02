@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { AdminNav } from "@/components/admin/nav";
 import { requireRole } from "@/lib/auth";
@@ -14,12 +15,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="print:hidden sticky top-0 z-30 border-b border-line bg-bg-2/95 backdrop-blur-xl lg:h-dvh lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between px-5 pb-3 pt-[max(env(safe-area-inset-top),0.9rem)] lg:block lg:pb-6 lg:pt-6">
+        <div className="flex items-center justify-between gap-2 px-4 pb-3 lg:px-5 pt-[max(env(safe-area-inset-top),0.9rem)] lg:block lg:pb-6 lg:pt-6">
           <div className="flex items-center gap-3 lg:justify-between">
             <Link href="/admin"><Logo size="sm" /></Link>
+            <Link href="/profile" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-line-2 px-3 py-1.5 text-xs font-bold text-text hover:border-accent hover:text-accent">
+              <ArrowLeft className="size-3.5" /> {t("admin.backToApp")}
+            </Link>
           </div>
           <div className="flex items-center gap-3 lg:mt-3 lg:justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{t("role.super_admin")}</p>
+            <p className="hidden text-[10px] font-bold uppercase tracking-[0.2em] text-accent sm:block">{t("role.super_admin")}</p>
             <LanguageSwitcher align="left" />
           </div>
         </div>
