@@ -15,7 +15,7 @@ import type { I18n } from "@/i18n/translate";
 // Links in auth emails always point at the configured app URL in production
 // (never at a Host header supplied by the request).
 async function origin() {
-  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_APP_URL) return env.appUrl;
+  if (process.env.NODE_ENV === "production" && (process.env.NETLIFY_SITE_URL || process.env.NEXT_PUBLIC_APP_URL)) return env.appUrl;
   const h = await headers();
   const host = h.get("host");
   return host ? `http://${host}` : env.appUrl;

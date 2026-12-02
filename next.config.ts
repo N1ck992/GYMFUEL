@@ -10,6 +10,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Netlify sets URL to the site's primary address at build time.
+  env: { NETLIFY_SITE_URL: process.env.URL ?? "" },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
