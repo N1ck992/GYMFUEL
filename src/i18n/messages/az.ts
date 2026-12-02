@@ -984,4 +984,5 @@ export const az: Messages = {
   "set.perksTranslations": "Tərcümələr (istəyə bağlı)",
   "set.perksAz": "Üstünlüklər azərbaycan dilində",
   "set.perksEn": "Üstünlüklər ingilis dilində",
+  "map.approximate": "Nöqtə ünvana görə tapıldı, ona görə təxminidir. Yoxlayın və lazım olsa girişə sürüşdürün.",
 };

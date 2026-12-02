@@ -1006,6 +1006,7 @@ export const en = {
   "set.perksTranslations": "Translations (optional)",
   "set.perksAz": "Perks in Azerbaijani",
   "set.perksEn": "Perks in English",
+  "map.approximate": "Found by address, so the pin is approximate. Check it and drag it onto the entrance if needed.",
 };
 
 export type MessageKey = keyof typeof en;

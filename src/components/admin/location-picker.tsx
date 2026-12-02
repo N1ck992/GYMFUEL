@@ -20,6 +20,7 @@ export function LocationPicker({ lat, lng }: { lat: number | null; lng: number |
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState<"link" | "gps" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [approx, setApprox] = useState(false);
   const placeRef = useRef<(p: { lat: number; lng: number }, fly?: boolean) => void>(() => {});
 
   useEffect(() => {
@@ -71,13 +72,16 @@ export function LocationPicker({ lat, lng }: { lat: number | null; lng: number |
 
   async function useLink() {
     setError(null);
+    setApprox(false);
     const local = parseMapsLink(link);
     if (local) return placeRef.current(local, true);
     setBusy("link");
     const resolved = await resolveMapsLinkAction(link).catch(() => null);
     setBusy(null);
-    if (resolved) placeRef.current(resolved, true);
-    else setError(t("map.linkNotRecognised"));
+    if (resolved) {
+      placeRef.current(resolved, true);
+      setApprox(!!resolved.approximate);
+    } else setError(t("map.linkNotRecognised"));
   }
 
   function useGps() {
@@ -125,6 +129,7 @@ export function LocationPicker({ lat, lng }: { lat: number | null; lng: number |
         {busy === "gps" ? <Spinner className="size-4" /> : <Crosshair className="size-4" />} {t("map.myLocation")}
       </Button>
       {error && <p className="text-xs text-error">{error}</p>}
+      {approx && !error && <p className="text-xs text-warning">{t("map.approximate")}</p>}
     </div>
   );
 }
