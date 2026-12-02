@@ -24,6 +24,9 @@ export function SettingsForm({ settings: s }: { settings: PlatformSettings }) {
       </div>
       {num("referral_inviter_points", t("set.refInviter"), t("set.refHint"))}
       {num("referral_invitee_points", t("set.refInvitee"), t("set.refHint"))}
+      {num("points_per_portion", t("set.pointsPerPortion"), t("set.pointsPerPortionHint"))}
+      {num("portion_limit_count", t("set.portionLimitCount"), t("set.portionLimitCountHint"))}
+      {num("portion_limit_hours", t("set.portionLimitHours"), t("set.portionLimitHoursHint"))}
       <div />
       <Field label={t("set.rule")} htmlFor="checkin_rule">
         <Select id="checkin_rule" name="checkin_rule" defaultValue={s.checkin_rule}>

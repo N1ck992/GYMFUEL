@@ -279,6 +279,9 @@ const settingsSchema = z.object({
   referral_inviter_points: z.coerce.number().int().min(0).max(10000),
   referral_invitee_points: z.coerce.number().int().min(0).max(10000),
   reward_qr_ttl_minutes: z.coerce.number().int().min(1).max(1440),
+  points_per_portion: z.coerce.number().int().min(10).max(100000),
+  portion_limit_count: z.coerce.number().int().min(0).max(50),
+  portion_limit_hours: z.coerce.number().int().min(1).max(168),
 });
 
 export async function saveSettingsAction(_: FormState, formData: FormData): Promise<FormState> {

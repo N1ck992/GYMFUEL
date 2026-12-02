@@ -5,6 +5,7 @@ import { Card, PageTitle, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getLevels, levelInfo, levelPerks } from "@/lib/data";
 import { getI18n } from "@/i18n/server";
+import { ExchangePoints } from "@/components/exchange-points";
 
 export async function generateMetadata() {
   return { title: (await getI18n()).t("bonus.title") };
@@ -13,12 +14,14 @@ export async function generateMetadata() {
 export default async function BonusPage() {
   const { supabase, profile } = await requireUser("/bonus");
   const { t, number, date, locale } = await getI18n();
-  const [levels, { data: settings }, { data: visits }] = await Promise.all([
+  const [levels, { data: settings }, { data: visits }, { data: products }] = await Promise.all([
     getLevels(supabase),
-    supabase.from("platform_settings").select("referral_inviter_points, referral_invitee_points").single(),
+    supabase.from("platform_settings").select("referral_inviter_points, referral_invitee_points, points_per_portion, portion_limit_count, portion_limit_hours").single(),
     supabase.from("check_ins").select("id, created_at, points_earned, venue:venues(id, name)")
       .eq("user_id", profile.id).order("created_at", { ascending: false }).limit(30),
+    supabase.from("products").select("id, name").eq("is_active", true).order("sort_order").order("name"),
   ]);
+  const price = settings?.points_per_portion ?? 100;
   const lvl = levelInfo(profile, levels);
   const perks = levelPerks(lvl.current, locale);
   const ladder = levels.map((l) => `${l.name} +${l.points_per_scan ?? 1}`).join(" · ");
@@ -61,6 +64,15 @@ export default async function BonusPage() {
       </section>
 
       <section>
+        <SectionTitle>{t("exchange.title")}</SectionTitle>
+        <Card className="space-y-3 p-5">
+          <p className="text-sm">{t("exchange.rate", { n: number(price) })}</p>
+          <p className="text-xs text-muted">{t("exchange.noLimit")}</p>
+          <ExchangePoints products={products ?? []} price={price} balance={profile.points_balance} />
+        </Card>
+      </section>
+
+      <section>
         <SectionTitle>{t("bonus.howTitle")}</SectionTitle>
         <Card className="p-5">
           <ol className="space-y-3 text-sm">
@@ -68,7 +80,8 @@ export default async function BonusPage() {
               t("bonus.how1"),
               t("bonus.how2", { list: ladder }),
               ...(refPoints > 0 ? [t("bonus.how3", { n: refPoints })] : []),
-              t("bonus.how4"),
+              t("bonus.how4", { n: price }),
+              ...((settings?.portion_limit_count ?? 0) > 0 ? [t("bonus.how5", { n: settings!.portion_limit_count, h: settings!.portion_limit_hours })] : []),
             ].map((line, i) => (
               <li key={i} className="flex gap-3">
                 <span className="font-display font-black text-accent">{String(i + 1).padStart(2, "0")}</span>

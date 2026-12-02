@@ -93,6 +93,8 @@ export function translateNotification(t: I18n["t"], n: { kind: string; title: st
 export function translateLedger(t: I18n["t"], txType: string, description: string) {
   switch (txType) {
     case "checkin": {
+      const portion = after(description, "Portion at ");
+      if (portion) return t("ledger.portionAt", { venue: portion });
       const v = after(description, "Check-in at ");
       return v ? t("ledger.checkin", { venue: v }) : description;
     }
@@ -103,6 +105,8 @@ export function translateLedger(t: I18n["t"], txType: string, description: strin
     case "referral":
       return description.startsWith("Welcome") ? t("ledger.referralWelcome") : t("ledger.referralFriend");
     case "reward_claim": {
+      const ex = after(description, "Exchanged for 1 portion: ");
+      if (ex) return t("ledger.exchanged", { product: ex });
       const r = after(description, "Unlocked: ");
       return r ? t("ledger.claim", { reward: r }) : description;
     }

@@ -13,7 +13,7 @@ type Lookup = {
   status: "VALID" | "INVALID" | "QR_EXPIRED" | "SUSPENDED";
   token?: string;
   customer_first_name?: string; customer_last_initial?: string; avatar_url?: string | null;
-  products?: { product_id: string; name: string; portions: number; available_here: boolean }[];
+  products?: { product_id: string; name: string; portions: number; available_here: boolean; bonus_portions?: number; next_at?: string | null }[];
 };
 
 function feedback() {
@@ -36,7 +36,7 @@ function feedback() {
 
 /** Bartender view after scanning a member's QR: hand out portions (the member earns points by level). */
 export function CustomerPanel({ code, venueId }: { code: string; venueId: string }) {
-  const { t, error: errorText } = useI18n();
+  const { t, error: errorText, time } = useI18n();
   const router = useRouter();
   const supabase = createClient();
   const [data, setData] = useState<Lookup | null>(null);
@@ -84,10 +84,14 @@ export function CustomerPanel({ code, venueId }: { code: string; venueId: string
       p_token: data.token, p_venue_id: venueId, p_product_id: productId, p_request_id: requestId(key),
     });
     setBusy(null);
-    const r = res as { ok: boolean; code?: string; portions_left?: number; points?: number } | null;
-    if (!r?.ok) return setError(errorText(r?.code));
+    const r = res as { ok: boolean; code?: string; portions_left?: number; points?: number; from_points?: boolean; next_at?: string } | null;
+    if (!r?.ok) {
+      setError(r?.code === "PORTION_LIMIT" && r.next_at ? t("staff.limitUntil", { time: time(r.next_at) }) : errorText(r?.code));
+      return void load();
+    }
     feedback();
-    setDone(t("staff.portionGiven", { product: name, n: r.portions_left ?? 0 }) + (r.points ? ` · ${t("staff.pointsEarned", { n: r.points })}` : ""));
+    setDone(t("staff.portionGiven", { product: name, n: r.portions_left ?? 0 })
+      + (r.from_points ? ` · ${t("staff.fromPoints")}` : r.points ? ` · ${t("staff.pointsEarned", { n: r.points })}` : ""));
     void load();
   }
 
@@ -142,14 +146,20 @@ export function CustomerPanel({ code, venueId }: { code: string; venueId: string
           <div className="space-y-2">
             {here.map((p) => {
               const key = `p:${p.product_id}:${p.portions}`;
+              const bonus = p.bonus_portions ?? 0;
+              const jar = p.portions - bonus;
+              const limited = !!p.next_at && bonus < 1 && jar > 0;
+              const nextFromPoints = bonus > 0 && (jar < 1 || !!p.next_at);
               return (
                 <Card key={p.product_id} className="flex items-center gap-3 p-3">
                   <div className="grid size-12 place-items-center rounded-xl bg-accent/12 text-accent"><CupSoda className="size-6" /></div>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 break-words font-display text-base font-black uppercase leading-tight">{p.name}</p>
-                    <p className="text-sm text-muted">{t("staff.portionsLeft", { n: p.portions })}</p>
+                    <p className="text-sm text-muted">{t("staff.portionsLeft", { n: p.portions })}{bonus > 0 && ` · ${t("staff.bonusPortions", { n: bonus })}`}</p>
+                    {limited && <p className="text-xs font-semibold text-warning">{t("staff.limitUntil", { time: time(p.next_at!) })}</p>}
+                    {nextFromPoints && <p className="text-xs font-semibold text-accent">{t("staff.nextFromPoints")}</p>}
                   </div>
-                  <Button className="h-14 shrink-0 px-3" disabled={!!busy || p.portions < 1} onClick={() => redeem(p.product_id, p.name)}>
+                  <Button className="h-14 shrink-0 px-3" disabled={!!busy || p.portions < 1 || limited} onClick={() => redeem(p.product_id, p.name)}>
                     {busy === key ? <Spinner /> : <><Minus className="size-4" /> {t("staff.give1")}</>}
                   </Button>
                 </Card>

@@ -116,6 +116,9 @@ export interface PlatformSettings {
   gps_radius_m: number;
   referral_inviter_points: number;
   referral_invitee_points: number;
+  points_per_portion: number;
+  portion_limit_count: number;
+  portion_limit_hours: number;
   reward_qr_ttl_minutes: number;
   timezone: string;
   test_payments_enabled: boolean;
