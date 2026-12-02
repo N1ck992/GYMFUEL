@@ -119,9 +119,19 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
 
 export async function loginAction(_: FormState, formData: FormData): Promise<FormState> {
   const { t } = await getI18n();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const login = String(formData.get("email") ?? "").trim().toLowerCase();
   const pass = String(formData.get("password") ?? "");
-  if (!email || !pass) return { error: t("auth.enterEmailPassword") };
+  if (!login || !pass) return { error: t("auth.enterEmailPassword") };
+  // Venue bartenders (and anyone with a phone on their profile) can log in with the phone number.
+  let email = login;
+  if (!login.includes("@")) {
+    const phone = normalizePhone(login);
+    const service = createAdminClient();
+    const { data: byPhone } = /^\+[1-9]\d{7,14}$/.test(phone) && service
+      ? await service.from("profiles").select("email").eq("phone", phone).maybeSingle()
+      : { data: null };
+    email = byPhone?.email ?? `${phone.replace(/\D/g, "")}@unknown.invalid`;
+  }
 
   const remember = formData.get("remember") === "on";
   const store = await cookies();

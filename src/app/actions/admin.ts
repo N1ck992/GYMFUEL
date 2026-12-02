@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { FormState } from "@/lib/forms";
+import { normalizePhone, type FormState } from "@/lib/forms";
 import { getI18n } from "@/i18n/server";
 import type { I18n, MessageKey } from "@/i18n/translate";
 
@@ -63,10 +63,63 @@ export async function saveVenueAction(_: FormState, formData: FormData): Promise
     revalidatePath("/admin/venues");
     return { message: t("admin.venueSaved") };
   }
+  // Optional bartender: validated before the venue is created so a typo doesn't leave half a setup.
+  const wantsBartender = String(formData.get("bartender_phone") ?? "").trim() !== "";
+  const bartender = wantsBartender ? bartenderSchema.safeParse(Object.fromEntries(formData)) : null;
+  if (bartender && !bartender.success) return issues(bartender.error, t);
   const { data, error } = await supabase.from("venues").insert({ ...parsed.data, created_by: profile.id }).select("id").single();
   if (error) return { error: error.message };
   revalidatePath("/admin/venues");
+  if (bartender?.success) {
+    const res = await createBartender(supabase, data.id, bartender.data, t);
+    if (res?.error || res?.fieldErrors) redirect(`/admin/venues/${data.id}?bartender=failed`);
+  }
   redirect(`/admin/venues/${data.id}`);
+}
+
+
+// ---------------------------------------------------------------- Bartenders
+/** Work phone becomes the login. A placeholder email on the reserved ".invalid" domain is never mailed. */
+const bartenderEmail = (phone: string) => `staff.${phone.replace(/\D/g, "")}@staff.invalid`;
+
+const bartenderSchema = z.object({
+  bartender_first_name: z.string().trim().min(1, "k:v.required").max(60),
+  bartender_last_name: z.string().trim().max(60).default(""),
+  bartender_phone: z.string().trim().transform(normalizePhone).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "k:v.phone")),
+  bartender_password: z.string().min(10, "k:admin.v.password10").max(72),
+  bartender_role: z.enum(["manager", "staff"]).default("staff"),
+});
+
+async function createBartender(supabase: Awaited<ReturnType<typeof admin>>["supabase"], venueId: string, d: z.infer<typeof bartenderSchema>, t: I18n["t"]): Promise<FormState> {
+  const service = createAdminClient();
+  if (!service) return { error: t("admin.noServiceKeyShort") };
+  const { count } = await service.from("profiles").select("id", { count: "exact", head: true }).eq("phone", d.bartender_phone);
+  if (count) return { fieldErrors: { bartender_phone: t("v.phoneTaken") } };
+  const email = bartenderEmail(d.bartender_phone);
+  const { error } = await service.auth.admin.createUser({
+    email,
+    password: d.bartender_password,
+    email_confirm: true,
+    user_metadata: { first_name: d.bartender_first_name, last_name: d.bartender_last_name, phone: d.bartender_phone, terms_accepted: "true" },
+  });
+  if (error) return { error: /already/i.test(error.message) ? t("v.phoneTaken") : error.message };
+  const { data } = await supabase.rpc("admin_assign_staff", {
+    p_email: email, p_venue_id: venueId, p_staff_role: d.bartender_role, p_can_edit_promotions: d.bartender_role === "manager",
+  });
+  if (!data?.ok) return { error: t("admin.createdNotAssigned") };
+  return { message: t("admin.bartenderCreated", { phone: d.bartender_phone }) };
+}
+
+export async function addBartenderAction(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, t } = await admin();
+  const venueId = String(formData.get("venue_id") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(venueId)) return { error: t("admin.v.chooseVenue") };
+  const parsed = bartenderSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return issues(parsed.error, t);
+  const res = await createBartender(supabase, venueId, parsed.data, t);
+  revalidatePath(`/admin/venues/${venueId}`);
+  revalidatePath("/admin/staff");
+  return res;
 }
 
 // ---------------------------------------------------------------- Rewards

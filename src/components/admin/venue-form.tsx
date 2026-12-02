@@ -4,6 +4,7 @@ import { saveVenueAction } from "@/app/actions/admin";
 import type { FormState } from "@/lib/forms";
 import { ImageField } from "./image-field";
 import { LocationPicker } from "./location-picker";
+import { BartenderFields } from "./bartender-fields";
 import { Alert, Button, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
 import { VENUE_CATEGORIES } from "@/lib/types";
 import { useI18n } from "@/i18n/client";
@@ -37,6 +38,13 @@ export function VenueForm({ venue }: { venue?: Venue }) {
       <Field label={t("admin.colStatus")} htmlFor="status">
         <Select id="status" name="status" defaultValue={venue?.status ?? "active"}><option value="active">{t("common.active")}</option><option value="disabled">{t("common.disabled")}</option></Select>
       </Field>
+      {!venue && (
+        <section className="rounded-2xl border border-line-2 bg-bg-2 p-4 md:col-span-2">
+          <p className="text-sm font-bold">{t("admin.bartenderSection")}</p>
+          <p className="mb-4 mt-1 text-xs text-muted">{t("admin.bartenderSectionHint")}</p>
+          <BartenderFields fe={fe} />
+        </section>
+      )}
       <div className="md:col-span-2"><Button type="submit" size="lg" disabled={pending}>{pending ? <Spinner /> : venue ? t("admin.saveVenue") : t("admin.createVenue")}</Button></div>
     </form>
   );

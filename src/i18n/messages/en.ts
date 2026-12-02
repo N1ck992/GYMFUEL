@@ -1014,6 +1014,17 @@ export const en = {
   "adminShop.pointsOutstandingHint": "≈ {n} portions at 100 points each",
   "set.pointsPerScan": "Points per portion",
   "set.refHint": "Granted once the invited friend has paid for an order and taken their first portion",
+  "f.emailOrPhone": "Email or phone number",
+  "admin.bartenderSection": "Venue bartender (work phone) · optional",
+  "admin.bartenderSectionHint": "Account for the venue's work phone: the bartender signs in to the venue app with this number and password, scans members' QR codes and hands out portions. Members don't see this.",
+  "admin.bartenderPhone": "Work phone number",
+  "admin.bartenderPhoneHint": "This is the bartender's login",
+  "admin.bartenderPasswordHint": "At least 10 characters. Tap the key to generate a strong password and give it to the venue",
+  "admin.generatePassword": "Generate password",
+  "admin.bartenderRole": "Permissions",
+  "admin.addBartender": "Add bartender",
+  "admin.bartenderCreated": "Bartender created. Sign in at gfclub.netlify.app/login with {phone} and the password; the venue app opens after login.",
+  "admin.bartenderFailed": "The venue was created but the bartender wasn't (the number may already be registered). Add them here.",
 };
 
 export type MessageKey = keyof typeof en;

@@ -68,8 +68,8 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
       <input type="hidden" name="next" value={next} />
       {error && <Alert>{error}</Alert>}
       {state?.error && <Alert>{state.error}</Alert>}
-      <Field label={t("f.email")} htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required />
+      <Field label={t("f.emailOrPhone")} htmlFor="email">
+        <Input id="email" name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
       </Field>
       <Field label={t("f.password")} htmlFor="password">
         <PasswordInput id="password" name="password" autoComplete="current-password" required />
