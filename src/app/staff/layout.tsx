@@ -6,6 +6,7 @@ import { StaffNav } from "@/components/staff/nav";
 import { Button, EmptyState } from "@/components/ui";
 import { requireStaff } from "@/lib/staff";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { InstallBanner } from "@/components/install/install-banner";
 import { getI18n } from "@/i18n/server";
 
 export const metadata: Metadata = {
@@ -37,7 +38,8 @@ export default async function StaffLayout({ children }: { children: React.ReactN
           <LanguageSwitcher />
         </div>
       </header>
-      <main className="px-5 pb-32 pt-5">{children}</main>
+      <div className="pt-3"><InstallBanner app="venue" /></div>
+      <main className="px-5 pb-32 pt-2">{children}</main>
       <StaffNav />
     </div>
   );

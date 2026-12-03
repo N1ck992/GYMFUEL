@@ -4,6 +4,7 @@ import { Bell } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { CustomerNav } from "@/components/customer/nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { InstallBanner } from "@/components/install/install-banner";
 import { requireUser } from "@/lib/auth";
 import { getI18n } from "@/i18n/server";
 
@@ -36,6 +37,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
           </Link>
         </div>
       </header>
+      <InstallBanner />
       <main className="px-5 pb-32 pt-2">{children}</main>
       <CustomerNav />
     </div>
