@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { REMEMBER_COOKIE } from "@/lib/supabase/cookies";
+import { REF_COOKIE, REMEMBER_COOKIE } from "@/lib/supabase/cookies";
+import { resolveInvite } from "@/lib/referral";
 import { homeForRole } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { safeNext } from "@/lib/format";
@@ -87,6 +88,10 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
     if (count) return { fieldErrors: { phone: t("v.phoneTaken") } };
   }
 
+  // An invite link wins over anything typed in the form; it can't be swapped.
+  const invite = await resolveInvite(null);
+  const referralCode = invite?.code ?? (d.referral_code?.toUpperCase() || undefined);
+
   const supabase = await createClient();
   const next = safeNext(String(formData.get("next") ?? ""), "/home");
   const { data, error } = await supabase.auth.signUp({
@@ -99,7 +104,7 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
         last_name: d.last_name,
         phone: d.phone,
         terms_accepted: "true",
-        referral_code: d.referral_code?.toUpperCase() || undefined,
+        referral_code: referralCode,
       },
     },
   });
@@ -113,6 +118,7 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
   if (data.user && (data.user.identities?.length ?? 0) === 0) {
     return { fieldErrors: { email: t("v.emailTaken") } };
   }
+  (await cookies()).delete(REF_COOKIE);
   if (data.session) redirect(next);
   return { message: t("auth.confirmSent", { email: d.email }) };
 }

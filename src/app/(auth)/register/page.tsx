@@ -4,6 +4,7 @@ import { GoogleButton, RegisterForm } from "@/components/auth-forms";
 import { getSession, homeForRole } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { safeNext } from "@/lib/format";
+import { resolveInvite } from "@/lib/referral";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -16,6 +17,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   if (profile) redirect(homeForRole(profile.role));
   const { t } = await getI18n();
   const next = safeNext(sp.next);
+  const invite = await resolveInvite(sp.ref);
   return (
     <>
       <h1 className="font-display text-4xl font-black uppercase leading-none">{t("auth.join1")}<br /><span className="text-accent">{t("auth.join2")}</span></h1>
@@ -25,7 +27,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <GoogleButton next={next} />
         </div>
       )}
-      <RegisterForm next={next} referral={sp.ref?.slice(0, 16)} />
+      <RegisterForm next={next} invite={invite} />
       <p className="mt-8 text-center text-sm text-muted">
         {t("auth.alreadyMember")}{" "}
         <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-accent">{t("auth.login")}</Link>

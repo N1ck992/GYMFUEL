@@ -10,3 +10,6 @@ export function applyRememberPolicy(options: CookieOptions, remember: boolean): 
   if (maxAge === 0 || (expires && new Date(expires).getTime() < Date.now())) return options;
   return rest;
 }
+
+/** Referral code from an invite link, kept until the visitor registers. */
+export const REF_COOKIE = "gf_ref";

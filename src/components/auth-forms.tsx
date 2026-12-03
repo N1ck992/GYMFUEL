@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Gift, Lock } from "lucide-react";
 import { forgotPasswordAction, loginAction, registerAction, resetPasswordAction } from "@/app/actions/auth";
 import type { FormState } from "@/lib/forms";
 import { Alert, Button, Field, Input, Spinner } from "@/components/ui";
@@ -86,7 +86,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
   );
 }
 
-export function RegisterForm({ next, referral }: { next: string; referral?: string }) {
+export function RegisterForm({ next, invite }: { next: string; invite?: { code: string; inviter: string } | null }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<FormState, FormData>(registerAction, undefined);
   const fe = state?.fieldErrors ?? {};
@@ -122,9 +122,24 @@ export function RegisterForm({ next, referral }: { next: string; referral?: stri
       <Field label={t("f.confirmPassword")} htmlFor="confirm" error={fe.confirm}>
         <PasswordInput id="confirm" name="confirm" autoComplete="new-password" required />
       </Field>
-      <Field label={t("f.referralCode")} htmlFor="referral_code">
-        <Input id="referral_code" name="referral_code" defaultValue={referral} className="uppercase" maxLength={16} />
-      </Field>
+      {invite ? (
+        // Arrived by an invite link: the code is applied and locked.
+        <div className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4">
+          <Gift className="size-6 shrink-0 text-accent" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold">{t("auth.invitedBy", { name: invite.inviter })}</p>
+            <p className="flex items-center gap-2 text-xs text-muted">
+              <Lock className="size-3.5" /> {t("auth.inviteCode")}:
+              <span aria-hidden className="select-none font-mono tracking-widest blur-[3px]">{invite.code}</span>
+            </p>
+          </div>
+          <input type="hidden" name="referral_code" value={invite.code} />
+        </div>
+      ) : (
+        <Field label={t("f.referralCode")} htmlFor="referral_code">
+          <Input id="referral_code" name="referral_code" className="uppercase" maxLength={16} />
+        </Field>
+      )}
       <div className="space-y-2 text-sm text-muted">
         <label className="flex items-start gap-3">
           <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-[#C6FF45]" />

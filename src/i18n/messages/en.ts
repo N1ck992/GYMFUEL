@@ -479,7 +479,7 @@ export const en = {
   "invite.rules": "Bonuses activate once your friend registers with your code and completes their first valid check-in. Self-referrals and duplicate accounts don't count.",
   "invite.share": "Share invite",
   "invite.copyLink": "Copy link",
-  "invite.shareText": "Join me on GYMFUEL CLUB — check in at partner gyms and get free rewards. Use my code {code}:",
+  "invite.shareText": "Join GYMFUEL CLUB — get your protein at any club gym with a QR code. Sign up with my link and we both get bonus points:",
 
   // staff app
   "staff.noVenueTitle": "No venue assigned",
@@ -1145,6 +1145,8 @@ export const en = {
   "error.RECIPIENT_NOT_FOUND": "No member with this number. Ask your friend to register first.",
   "error.SHARE_SELF": "You can't share portions with yourself.",
   "error.NOT_ENOUGH_PORTIONS": "Not enough portions.",
+  "auth.invitedBy": "{name} invited you — invite code applied",
+  "auth.inviteCode": "Invite code",
 };
 
 export type MessageKey = keyof typeof en;

@@ -460,7 +460,7 @@ export const az: Messages = {
   "invite.rules": "Bonuslar dostunuz kodunuzla qeydiyyatdan keçib ilk etibarlı ziyarətini etdikdən sonra verilir. Özünü dəvət etmək və təkrar hesablar sayılmır.",
   "invite.share": "Paylaş",
   "invite.copyLink": "Linki kopyala",
-  "invite.shareText": "GYMFUEL CLUB-a qoşul — tərəfdaş zallarda qeydiyyatdan keç və pulsuz mükafatlar qazan. Kodum {code}:",
+  "invite.shareText": "GYMFUEL CLUB-a qoşul — proteinini klubun istənilən zalında QR kodla al. Mənim linkimlə qeydiyyatdan keç, hər ikimiz bonus xal alaq:",
 
   "staff.noVenueTitle": "Məkan təyin olunmayıb",
   "staff.noVenueBody": "Hesabınızı məkana bağlamaq üçün GYMFUEL CLUB administratoruna müraciət edin.",
@@ -1123,4 +1123,6 @@ export const az: Messages = {
   "error.RECIPIENT_NOT_FOUND": "Bu nömrə ilə üzv tapılmadı. Dostunuz əvvəlcə qeydiyyatdan keçsin.",
   "error.SHARE_SELF": "Özünüzə porsiya verə bilməzsiniz.",
   "error.NOT_ENOUGH_PORTIONS": "Porsiya kifayət deyil.",
+  "auth.invitedBy": "Sizi {name} dəvət edib — dəvət kodu tətbiq olundu",
+  "auth.inviteCode": "Dəvət kodu",
 };

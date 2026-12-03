@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { REMEMBER_COOKIE, applyRememberPolicy } from "@/lib/supabase/cookies";
+import { REF_COOKIE, REMEMBER_COOKIE, applyRememberPolicy } from "@/lib/supabase/cookies";
 
 const PROTECTED = ["/home", "/bonus", "/scan", "/rewards", "/activity", "/profile", "/notifications", "/invite", "/staff", "/admin"];
 
@@ -30,6 +30,12 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Invite links (?ref=CODE): remember the code so it survives navigation and app install.
+  const ref = request.nextUrl.searchParams.get("ref")?.trim().toUpperCase();
+  if (ref && /^[A-Z0-9]{4,16}$/.test(ref) && !user) {
+    response.cookies.set(REF_COOKIE, ref, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  }
 
   const path = request.nextUrl.pathname;
   if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
