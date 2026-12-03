@@ -18,7 +18,7 @@ export default async function WalletPage() {
   const [levels, { data: balances }, { data: portionTx }] = await Promise.all([
     getLevels(supabase),
     supabase.from("product_balances").select("portions, product:products(id, name, image_url, jar_portions, available_all_venues)").eq("user_id", profile.id).gt("portions", 0),
-    supabase.from("portion_transactions").select("id, amount, kind, created_at, product:products(name), venue:venues(name)").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(20),
+    supabase.from("portion_transactions").select("id, amount, kind, note, created_at, product:products(name), venue:venues(name)").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(20),
   ]);
   const items = (balances ?? []).map((b) => ({ portions: b.portions, product: b.product as unknown as { id: string; name: string; image_url: string | null; jar_portions: number | null } }));
   const history = [
@@ -26,6 +26,7 @@ export default async function WalletPage() {
       id: x.id, at: x.created_at, amount: x.amount, unit: "portion" as const, kind: x.kind,
       label: (x.product as unknown as { name: string } | null)?.name ?? "",
       venue: (x.venue as unknown as { name: string } | null)?.name,
+      who: (x.note ?? "").replace(/^(To|From) /, ""),
     })),
   ].slice(0, 25);
   const lvl = levelInfo(profile, levels);
@@ -69,7 +70,9 @@ export default async function WalletPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">
-                    {h.kind === "redeem" ? t("wallet.txRedeemed", { product: h.label }) : h.kind === "purchase" ? t("wallet.txBought", { product: h.label }) : h.label}
+                    {h.kind === "redeem" ? t("wallet.txRedeemed", { product: h.label }) : h.kind === "purchase" ? t("wallet.txBought", { product: h.label })
+                      : h.kind === "gift_out" ? t("wallet.txGiftOut", { product: h.label, name: h.who }) : h.kind === "gift_in" ? t("wallet.txGiftIn", { product: h.label, name: h.who })
+                      : h.kind === "points" ? t("wallet.txPoints", { product: h.label }) : h.label}
                   </p>
                   <p className="truncate text-xs text-muted">{dateTime(h.at)}{h.venue ? ` · ${h.venue}` : ""}</p>
                 </div>

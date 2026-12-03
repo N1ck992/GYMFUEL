@@ -4,6 +4,7 @@ import { ArrowLeft, MapPin } from "lucide-react";
 import { VenueLogo } from "@/components/brand";
 import { BuyButton } from "@/components/shop/buy-button";
 import { ProductImage } from "@/components/shop/product-image";
+import { SharePortions } from "@/components/shop/share-portions";
 import { Card, SectionTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { formatAzn, getCatalog, jarsInPackage } from "@/lib/commerce";
@@ -22,7 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     getCatalog(supabase),
     supabase.from("venues").select("*").eq("status", "active").order("name"),
     supabase.from("platform_settings").select("test_payments_enabled").single(),
-    supabase.from("product_balances").select("portions").eq("user_id", profile.id).eq("product_id", id).maybeSingle(),
+    supabase.from("product_balances").select("portions, bonus_portions").eq("user_id", profile.id).eq("product_id", id).maybeSingle(),
   ]);
   const p = products.find((x) => x.id === id);
   if (!p) notFound();
@@ -37,6 +38,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         {p.description && <p className="mt-3 text-muted">{p.description}</p>}
         <p className="mt-3 text-sm font-semibold text-accent">{t("shop.youHave", { n: balance?.portions ?? 0 })}</p>
       </div>
+
+      <SharePortions productId={p.id} productName={p.name}
+        available={Math.max(0, (balance?.portions ?? 0) - Math.min(balance?.bonus_portions ?? 0, balance?.portions ?? 0))} />
 
       <section>
         <SectionTitle>{t("shop.choosePackage")}</SectionTitle>

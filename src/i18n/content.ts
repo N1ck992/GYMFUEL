@@ -50,6 +50,14 @@ export function translateNotification(t: I18n["t"], n: { kind: string; title: st
       const pts = n.body.match(/\+(\d+) points/);
       return { title: t("n.referral.title"), body: pts ? t("n.referral.body", { n: pts[1] }) : n.body };
     }
+    case "portions_gift": {
+      const m = n.title.match(/^Gift: (\d+) x (.+)$/);
+      const from = n.body.match(/^(.+) shared \d+ portions with you\.$/);
+      return {
+        title: m ? t("n.gift.title", { n: m[1], product: m[2] }) : n.title,
+        body: from ? t("n.gift.body", { name: from[1] }) : n.body,
+      };
+    }
     case "support_reply":
       return { title: t("n.support.reply"), body: n.body };
     case "support_new": {
