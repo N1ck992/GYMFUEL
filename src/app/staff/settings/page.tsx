@@ -2,9 +2,7 @@ import { LogOut } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { selectVenueAction } from "@/app/actions/staff";
 import { Avatar } from "@/components/brand";
-import { ScannerPrefs, VenueInfoForm } from "@/components/staff/settings-forms";
-import { TrainersManager } from "@/components/trainers-manager";
-import type { Trainer } from "@/lib/types";
+import { ScannerPrefs } from "@/components/staff/settings-forms";
 import { Badge, Button, Card, PageTitle, SectionTitle, Select } from "@/components/ui";
 import { requireStaff } from "@/lib/staff";
 import { getI18n } from "@/i18n/server";
@@ -14,11 +12,9 @@ export async function generateMetadata() {
 }
 
 export default async function StaffSettings() {
-  const { supabase, profile, current, assignments } = await requireStaff("/staff/settings");
+  const { profile, current, assignments } = await requireStaff("/staff/settings");
   const { t, category } = await getI18n();
   const v = current!.venue;
-  const isManager = current!.staff_role === "manager";
-  const { data: trainers } = await supabase.from("trainers").select("*").eq("venue_id", v.id).order("sort_order").order("name");
   return (
     <div className="space-y-6">
       <PageTitle title={t("staffNav.settings")} />
@@ -42,20 +38,10 @@ export default async function StaffSettings() {
           <p className="text-xs font-bold uppercase tracking-wider text-accent">{category(v.category)}</p>
           <p className="mt-2 text-sm text-muted">{v.address}, {v.city}</p>
           <div className="mt-2"><Badge tone={v.status === "active" ? "success" : "error"}>{v.status === "active" ? t("common.active") : t("common.disabled")}</Badge></div>
-          {current!.staff_role === "manager" ? (
-            <div className="mt-5 border-t border-line pt-5"><VenueInfoForm venue={v} /></div>
-          ) : (
-            <div className="mt-4 space-y-1 text-sm text-muted"><p>{v.opening_hours}</p><p>{v.phone}</p></div>
-          )}
+          <div className="mt-4 space-y-1 text-sm text-muted"><p>{v.opening_hours}</p><p>{v.phone}</p></div>
+          <p className="mt-4 border-t border-line pt-4 text-xs text-muted">{t("staff.managedByAdmin")}</p>
         </Card>
       </section>
-
-      {isManager && (
-        <section>
-          <SectionTitle>{t("trainers.title")}</SectionTitle>
-          <TrainersManager venueId={v.id} trainers={(trainers ?? []) as Trainer[]} />
-        </section>
-      )}
 
       <section>
         <SectionTitle>{t("staff.employee")}</SectionTitle>

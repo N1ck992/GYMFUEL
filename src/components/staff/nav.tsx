@@ -1,16 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ListChecks, Megaphone, ScanLine, Settings } from "lucide-react";
+import { CupSoda, LayoutDashboard, ScanLine, Settings, Users } from "lucide-react";
 import { clsx } from "clsx";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
 
 const items: { href: string; label: MessageKey; icon: typeof ScanLine; primary?: boolean; exact?: boolean }[] = [
   { href: "/staff", label: "staffNav.dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/staff/activity", label: "staffNav.activity", icon: ListChecks },
+  { href: "/staff/activity", label: "staffNav.visitors", icon: Users },
   { href: "/staff/scan", label: "nav.scan", icon: ScanLine, primary: true },
-  { href: "/staff/promotions", label: "staffNav.promos", icon: Megaphone },
+  { href: "/staff/products", label: "staffNav.products", icon: CupSoda },
   { href: "/staff/settings", label: "staffNav.settings", icon: Settings },
 ];
 

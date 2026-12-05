@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { KeyRound } from "lucide-react";
 import { addBartenderAction } from "@/app/actions/admin";
 import type { FormState } from "@/lib/forms";
-import { Alert, Button, Field, Input, Select, Spinner } from "@/components/ui";
+import { Alert, Button, Field, Input, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 
 function newPassword() {
@@ -12,22 +12,16 @@ function newPassword() {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
 }
 
-/** Bartender's work-phone account: name, phone (= login), password, role. */
+/** Venue work-phone account: phone number (= login) and password. Always a plain staff account. */
 export function BartenderFields({ fe = {}, required = false, compact = false }: { fe?: Record<string, string>; required?: boolean; compact?: boolean }) {
   const { t } = useI18n();
   const [password, setPassword] = useState("");
   return (
     <div className={compact ? "grid gap-3" : "grid gap-4 md:grid-cols-2"}>
-      <Field label={t("f.firstName")} htmlFor="bartender_first_name" error={fe.bartender_first_name}>
-        <Input id="bartender_first_name" name="bartender_first_name" required={required} autoComplete="off" />
-      </Field>
-      <Field label={t("f.lastName")} htmlFor="bartender_last_name" error={fe.bartender_last_name}>
-        <Input id="bartender_last_name" name="bartender_last_name" autoComplete="off" />
-      </Field>
       <Field label={t("admin.bartenderPhone")} htmlFor="bartender_phone" hint={t("admin.bartenderPhoneHint")} error={fe.bartender_phone}>
         <Input id="bartender_phone" name="bartender_phone" type="tel" inputMode="tel" placeholder="+994 50 123 45 67" required={required} autoComplete="off" />
       </Field>
-      <Field label={t("f.password")} htmlFor="bartender_password" hint={t("admin.bartenderPasswordHint")} error={fe.bartender_password}>
+      <Field label={t("admin.bartenderPassword")} htmlFor="bartender_password" hint={t("admin.bartenderPasswordHint")} error={fe.bartender_password}>
         <div className="flex gap-2">
           <Input id="bartender_password" name="bartender_password" value={password} onChange={(e) => setPassword(e.target.value)}
             minLength={10} required={required} autoComplete="new-password" />
@@ -35,12 +29,6 @@ export function BartenderFields({ fe = {}, required = false, compact = false }: 
             <KeyRound className="size-4" />
           </Button>
         </div>
-      </Field>
-      <Field label={t("admin.bartenderRole")} htmlFor="bartender_role">
-        <Select id="bartender_role" name="bartender_role" defaultValue="staff">
-          <option value="staff">{t("staffRole.staff")}</option>
-          <option value="manager">{t("staffRole.manager")}</option>
-        </Select>
       </Field>
     </div>
   );

@@ -83,11 +83,8 @@ export async function saveVenueAction(_: FormState, formData: FormData): Promise
 const bartenderEmail = (phone: string) => `staff.${phone.replace(/\D/g, "")}@staff.invalid`;
 
 const bartenderSchema = z.object({
-  bartender_first_name: z.string().trim().min(1, "k:v.required").max(60),
-  bartender_last_name: z.string().trim().max(60).default(""),
   bartender_phone: z.string().trim().transform(normalizePhone).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "k:v.phone")),
   bartender_password: z.string().min(10, "k:admin.v.password10").max(72),
-  bartender_role: z.enum(["manager", "staff"]).default("staff"),
 });
 
 async function createBartender(supabase: Awaited<ReturnType<typeof admin>>["supabase"], venueId: string, d: z.infer<typeof bartenderSchema>, t: I18n["t"]): Promise<FormState> {
@@ -96,15 +93,18 @@ async function createBartender(supabase: Awaited<ReturnType<typeof admin>>["supa
   const { count } = await service.from("profiles").select("id", { count: "exact", head: true }).eq("phone", d.bartender_phone);
   if (count) return { fieldErrors: { bartender_phone: t("v.phoneTaken") } };
   const email = bartenderEmail(d.bartender_phone);
+  // The work phone is shared by every shift, so the account is named after the venue ("Bar <venue>").
+  const { data: venue } = await service.from("venues").select("name").eq("id", venueId).maybeSingle();
   const { error } = await service.auth.admin.createUser({
     email,
     password: d.bartender_password,
     email_confirm: true,
-    user_metadata: { first_name: d.bartender_first_name, last_name: d.bartender_last_name, phone: d.bartender_phone, terms_accepted: "true" },
+    user_metadata: { first_name: t("admin.barAccount"), last_name: venue?.name ?? "", phone: d.bartender_phone, terms_accepted: "true" },
   });
   if (error) return { error: /already/i.test(error.message) ? t("v.phoneTaken") : error.message };
   const { data } = await supabase.rpc("admin_assign_staff", {
-    p_email: email, p_venue_id: venueId, p_staff_role: d.bartender_role, p_can_edit_promotions: d.bartender_role === "manager",
+    // Shared work phone: scan and hand out portions only, never manage the venue.
+    p_email: email, p_venue_id: venueId, p_staff_role: "staff", p_can_edit_promotions: false,
   });
   if (!data?.ok) return { error: t("admin.createdNotAssigned") };
   return { message: t("admin.bartenderCreated", { phone: d.bartender_phone }) };

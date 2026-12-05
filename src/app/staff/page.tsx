@@ -42,7 +42,6 @@ export default async function StaffDashboard() {
 
       <div className="grid grid-cols-2 gap-3">
         <Stat label={t("staff.portionsGiven")} value={<span className="inline-flex items-center gap-2"><CupSoda className="size-6 text-accent" />{wallet?.today_portions ?? 0}</span>} />
-        <Stat label={t("staff.checkinsToday")} value={s?.today_checkins ?? 0} />
         <Stat label={t("staff.customersToday")} value={s?.today_customers ?? 0} />
       </div>
 
@@ -50,12 +49,6 @@ export default async function StaffDashboard() {
         <SectionTitle>{t("staff.portionsWeek")}</SectionTitle>
         <Card className="p-4">
           <BarChart ariaLabel={t("staff.portionsWeek")} data={(wallet?.week ?? []).map((d) => ({ label: label(d.day), tip: tip(d.day), value: d.portions }))} />
-        </Card>
-      </section>
-      <section>
-        <SectionTitle>{t("staff.checkinsWeek")}</SectionTitle>
-        <Card className="p-4">
-          <BarChart ariaLabel={t("staff.checkinsWeek")} data={(s?.week ?? []).map((d) => ({ label: label(d.day), tip: tip(d.day), value: d.checkins }))} />
         </Card>
       </section>
     </div>
