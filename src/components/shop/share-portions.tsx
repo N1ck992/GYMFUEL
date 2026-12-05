@@ -7,6 +7,8 @@ import { Avatar } from "@/components/brand";
 import { Alert, Button, Card, Field, Input, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 
+const stepBtn = "grid size-11 shrink-0 place-items-center rounded-2xl border border-line-2 bg-card-2 text-text transition active:scale-95 disabled:opacity-40";
+
 /** Give part of a jar to another member, found by phone number. */
 export function SharePortions({ productId, productName, available }: { productId: string; productName: string; available: number }) {
   const { t } = useI18n();
@@ -68,13 +70,22 @@ export function SharePortions({ productId, productName, available }: { productId
       </Field>
 
       <div>
-        <p className="mb-2 text-sm font-semibold">{t("share.amount")}</p>
-        <div className="flex items-center gap-3">
-          <Button type="button" variant="secondary" className="size-12 p-0" onClick={() => setAmount((a) => Math.max(1, a - 1))} disabled={amount <= 1} aria-label="-1"><Minus className="size-5" /></Button>
-          <span className="w-16 text-center font-display text-3xl font-black tabular-nums">{amount}</span>
-          <Button type="button" variant="secondary" className="size-12 p-0" onClick={() => setAmount((a) => Math.min(max, a + 1))} disabled={amount >= max} aria-label="+1"><Plus className="size-5" /></Button>
-          <span className="text-xs text-muted">{t("share.of", { n: max })}</span>
+        <div className="mb-2 flex items-baseline justify-between">
+          <p className="text-sm font-semibold">{t("share.amount")}</p>
+          <p className="font-display text-3xl font-black tabular-nums text-accent">
+            {amount} <span className="text-sm font-bold text-muted">{t("share.of", { n: max })}</span>
+          </p>
         </div>
+        <div className="flex items-center gap-3">
+          <button type="button" className={stepBtn} onClick={() => setAmount((a) => Math.max(1, a - 1))} disabled={amount <= 1} aria-label="-1"><Minus className="size-5" /></button>
+          <input type="range" min={1} max={max} step={1} value={Math.min(amount, max)} disabled={max <= 1}
+            onChange={(e) => setAmount(Number(e.target.value))} aria-label={t("share.amount")}
+            aria-valuetext={`${amount} / ${max}`}
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-card-2 accent-[var(--color-accent)]"
+            style={{ background: `linear-gradient(to right, var(--color-accent) ${max > 1 ? ((amount - 1) / (max - 1)) * 100 : 100}%, var(--color-card-2) 0)` }} />
+          <button type="button" className={stepBtn} onClick={() => setAmount((a) => Math.min(max, a + 1))} disabled={amount >= max} aria-label="+1"><Plus className="size-5" /></button>
+        </div>
+        <div className="mt-1 flex justify-between px-[3.75rem] text-xs tabular-nums text-muted"><span>1</span><span>{max}</span></div>
       </div>
 
       {who && (
