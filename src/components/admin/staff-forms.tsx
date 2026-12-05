@@ -13,15 +13,6 @@ function VenueSelect({ venues }: { venues: { id: string; name: string }[] }) {
     </Field>
   );
 }
-function RoleSelect() {
-  const { t } = useI18n();
-  return (
-    <Field label={t("admin.role")} htmlFor="staff_role">
-      <Select id="staff_role" name="staff_role" defaultValue="staff"><option value="staff">{t("admin.roleStaffDesc")}</option><option value="manager">{t("admin.roleManagerDesc")}</option></Select>
-    </Field>
-  );
-}
-
 export function AssignStaffForm({ venues }: { venues: { id: string; name: string }[] }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<FormState, FormData>(assignStaffAction, undefined);
@@ -31,8 +22,6 @@ export function AssignStaffForm({ venues }: { venues: { id: string; name: string
       {state?.message && <Alert tone="success">{state.message}</Alert>}
       <Field label={t("admin.accountEmail")} htmlFor="assign_email"><Input id="assign_email" name="email" type="email" required /></Field>
       <VenueSelect venues={venues} />
-      <RoleSelect />
-      <label className="flex items-center gap-3 text-sm"><input type="checkbox" name="can_edit_promotions" className="size-5 accent-[#C6FF45]" /> {t("admin.canPausePromos")}</label>
       <Button type="submit" disabled={pending}>{pending ? <Spinner /> : t("admin.assign")}</Button>
     </form>
   );
@@ -53,7 +42,6 @@ export function CreateStaffForm({ venues }: { venues: { id: string; name: string
       <Field label={t("f.email")} htmlFor="c_email" error={fe.email}><Input id="c_email" name="email" type="email" required /></Field>
       <Field label={t("admin.tempPassword")} htmlFor="c_pass" error={fe.password} hint={t("admin.tempPasswordHint")}><Input id="c_pass" name="password" type="text" autoComplete="off" required /></Field>
       <VenueSelect venues={venues} />
-      <RoleSelect />
       <Button type="submit" disabled={pending}>{pending ? <Spinner /> : t("auth.createAccount")}</Button>
     </form>
   );

@@ -227,8 +227,9 @@ export async function assignStaffAction(_: FormState, formData: FormData): Promi
   const { data } = await supabase.rpc("admin_assign_staff", {
     p_email: String(formData.get("email") ?? ""),
     p_venue_id: String(formData.get("venue_id") ?? ""),
-    p_staff_role: String(formData.get("staff_role") ?? "staff"),
-    p_can_edit_promotions: formData.get("can_edit_promotions") === "on",
+    // Venue accounts are scan-only everywhere; only the club admin edits venues.
+    p_staff_role: "staff",
+    p_can_edit_promotions: false,
   });
   if (!data?.ok) return { error: data?.code === "USER_NOT_FOUND" ? t("admin.userNotFound") : t("admin.assignFailed") };
   revalidatePath("/admin/staff");
@@ -241,7 +242,6 @@ const createStaffSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(10, "k:admin.v.password10").max(72),
   venue_id: z.string().uuid("k:admin.v.chooseVenue"),
-  staff_role: z.enum(["manager", "staff"]),
 });
 
 export async function createStaffAccountAction(_: FormState, formData: FormData): Promise<FormState> {
@@ -259,7 +259,7 @@ export async function createStaffAccountAction(_: FormState, formData: FormData)
   });
   if (error) return { error: error.message };
   const { data } = await supabase.rpc("admin_assign_staff", {
-    p_email: d.email, p_venue_id: d.venue_id, p_staff_role: d.staff_role, p_can_edit_promotions: d.staff_role === "manager",
+    p_email: d.email, p_venue_id: d.venue_id, p_staff_role: "staff", p_can_edit_promotions: false,
   });
   if (!data?.ok) return { error: t("admin.createdNotAssigned") };
   revalidatePath("/admin/staff");

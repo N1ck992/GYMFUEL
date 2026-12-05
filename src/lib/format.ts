@@ -6,7 +6,9 @@ export function initials(first?: string | null, last?: string | null) {
 
 /** Only allow same-origin relative redirects. */
 export function safeNext(next: string | null | undefined, fallback = "/home") {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  // Only same-site paths: no "//host", no backslashes or control characters (browsers strip
+  // tabs/newlines, so "/\t/evil.com" would otherwise become "//evil.com").
+  if (!next || !next.startsWith("/") || next.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(next)) return fallback;
   return next;
 }
 

@@ -1,4 +1,4 @@
-// Creates demo accounts: super admin, venue staff (FUEL BAR Nizami manager) and a customer.
+// Creates demo accounts: super admin, venue staff (FUEL BAR Nizami work phone, scan-only) and a customer.
 // Usage: node --env-file=.env.local scripts/create-demo-users.mjs
 import { createClient } from "@supabase/supabase-js";
 
@@ -26,7 +26,7 @@ for (const u of users) {
   if (error && !/already/i.test(error.message)) { console.error(u.email, error.message); continue; }
   const id = data?.user?.id ?? (await sb.from("profiles").select("id").eq("email", u.email).single()).data?.id;
   if (u.role !== "customer") await sb.from("profiles").update({ role: u.role }).eq("id", id);
-  if (u.venue) await sb.from("venue_staff").upsert({ venue_id: u.venue, user_id: id, staff_role: "manager", can_edit_promotions: true }, { onConflict: "venue_id,user_id" });
+  if (u.venue) await sb.from("venue_staff").upsert({ venue_id: u.venue, user_id: id, staff_role: "staff", can_edit_promotions: false }, { onConflict: "venue_id,user_id" });
   console.log(`✓ ${u.role.padEnd(11)} ${u.email}`);
 }
 console.log(`\nPassword for all demo accounts: ${password}`);

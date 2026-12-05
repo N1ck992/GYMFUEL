@@ -1,25 +1,7 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
-import { updateVenueInfoAction } from "@/app/actions/staff";
-import type { FormState } from "@/lib/forms";
-import { Alert, Button, Card, Field, Input, Spinner, Textarea } from "@/components/ui";
-import type { Venue } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { Button, Card } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
-
-export function VenueInfoForm({ venue }: { venue: Venue }) {
-  const { t } = useI18n();
-  const [state, action, pending] = useActionState<FormState, FormData>(updateVenueInfoAction, undefined);
-  return (
-    <form action={action} className="space-y-4">
-      {state?.error && <Alert>{state.error}</Alert>}
-      {state?.message && <Alert tone="success">{state.message}</Alert>}
-      <Field label={t("f.description")} htmlFor="description"><Textarea id="description" name="description" defaultValue={venue.description} maxLength={2000} /></Field>
-      <Field label={t("f.openingHours")} htmlFor="opening_hours"><Input id="opening_hours" name="opening_hours" defaultValue={venue.opening_hours} maxLength={200} /></Field>
-      <Field label={t("f.phone")} htmlFor="phone"><Input id="phone" name="phone" defaultValue={venue.phone ?? ""} maxLength={30} /></Field>
-      <Button type="submit" disabled={pending} className="w-full">{pending ? <Spinner /> : t("staff.saveVenueInfo")}</Button>
-    </form>
-  );
-}
 
 const KEY = "gf_staff_prefs";
 
