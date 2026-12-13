@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter } from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
+import { CookieNotice } from "@/components/cookie-notice";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages } from "@/i18n/messages";
 import { getI18n, getLocale } from "@/i18n/server";
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <I18nProvider locale={locale} messages={getMessages(locale)}>
           {children}
+          <CookieNotice />
         </I18nProvider>
         <PwaRegister />
       </body>

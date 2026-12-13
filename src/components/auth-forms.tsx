@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Gift, Lock } from "lucide-react";
 import { forgotPasswordAction, loginAction, registerAction, resetPasswordAction } from "@/app/actions/auth";
 import type { FormState } from "@/lib/forms";
@@ -34,6 +34,15 @@ function Submit({ pending, children }: { pending: boolean; children: React.React
   );
 }
 
+/** Submit without React's automatic form reset, so a validation error never wipes what was typed. */
+function keepValues(action: (fd: FormData) => void) {
+  return (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(() => action(fd));
+  };
+}
+
 export function GoogleButton({ next }: { next: string }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -64,7 +73,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<FormState, FormData>(loginAction, undefined);
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       {error && <Alert>{error}</Alert>}
       {state?.error && <Alert>{state.error}</Alert>}
@@ -99,7 +108,7 @@ export function RegisterForm({ next, invite }: { next: string; invite?: { code: 
     );
   }
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={keepValues(action)} className="space-y-4" noValidate>
       <input type="hidden" name="next" value={next} />
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="grid grid-cols-2 gap-3">
@@ -143,12 +152,12 @@ export function RegisterForm({ next, invite }: { next: string; invite?: { code: 
       <div className="space-y-2 text-sm text-muted">
         <label className="flex items-start gap-3">
           <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-[#C6FF45]" />
-          <span>{t("auth.agreeTo")} <Link href="/terms" target="_blank" className="text-text underline">{t("legal.terms")}</Link></span>
+          <span>{t("auth.acceptOffer")} <Link href="/terms" target="_blank" className="text-text underline">{t("auth.offerLink")}</Link></span>
         </label>
         {fe.terms && <p className="text-xs text-error">{fe.terms}</p>}
         <label className="flex items-start gap-3">
           <input type="checkbox" name="privacy" className="mt-0.5 size-4 accent-[#C6FF45]" />
-          <span>{t("auth.agreeTo")} <Link href="/privacy" target="_blank" className="text-text underline">{t("legal.privacy")}</Link></span>
+          <span>{t("auth.pdConsent")} <Link href="/privacy" target="_blank" className="text-text underline">{t("auth.privacyLink")}</Link></span>
         </label>
         {fe.privacy && <p className="text-xs text-error">{fe.privacy}</p>}
       </div>
@@ -161,7 +170,7 @@ export function ForgotForm() {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<FormState, FormData>(forgotPasswordAction, undefined);
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       {state?.error && <Alert>{state.error}</Alert>}
       {state?.message && <Alert tone="success">{state.message}</Alert>}
       <Field label={t("f.email")} htmlFor="email">
@@ -177,7 +186,7 @@ export function ResetForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(resetPasswordAction, undefined);
   const fe = state?.fieldErrors ?? {};
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       {state?.error && <Alert>{state.error}</Alert>}
       <Field label={t("f.newPassword")} htmlFor="password" error={fe.password} hint={t("v.passwordHint")}>
         <PasswordInput id="password" name="password" autoComplete="new-password" required />

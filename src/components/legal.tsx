@@ -6,7 +6,8 @@ import type { MessageKey } from "@/i18n/translate";
 
 export async function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
   const { t } = await getI18n();
-  const sections = [1, 2, 3, 4, 5].map((n) => ({
+  const count = kind === "terms" ? 11 : 10;
+  const sections = Array.from({ length: count }, (_, i) => i + 1).map((n) => ({
     h: t(`legal.${kind}.h${n}` as MessageKey),
     p: t(`legal.${kind}.p${n}` as MessageKey),
   }));
@@ -17,7 +18,7 @@ export async function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
         <LanguageSwitcher />
       </div>
       <h1 className="mt-10 font-display text-4xl font-black uppercase">{t(kind === "terms" ? "legal.terms" : "legal.privacy")}</h1>
-      <p className="mt-2 text-sm text-muted">{t("legal.template")}</p>
+      <p className="mt-2 text-sm text-muted">{t("legal.updated")}</p>
       <div className="mt-8 space-y-6">
         {sections.map((s) => (
           <section key={s.h}>

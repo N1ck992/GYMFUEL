@@ -104,6 +104,7 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
         last_name: d.last_name,
         phone: d.phone,
         terms_accepted: "true",
+        personal_data_consent: "true",
         referral_code: referralCode,
       },
     },

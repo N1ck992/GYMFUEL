@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, X } from "lucide-react";
 import { Alert, Button, ButtonLink, Spinner } from "@/components/ui";
@@ -75,6 +76,9 @@ export function BuyButton({ target, testMode, children, variant = "primary", cla
                 <Button size="lg" className="mt-6 w-full" disabled={busy} onClick={pay}>
                   {busy ? <Spinner /> : t("shop.pay", { price: target.price })}
                 </Button>
+                <p className="mt-3 text-center text-xs text-muted">
+                  {t("shop.offerNote")} <Link href="/terms" target="_blank" className="text-text underline">{t("shop.offerLink")}</Link>
+                </p>
               </>
             )}
           </div>
